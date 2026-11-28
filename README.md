@@ -39,7 +39,9 @@ free API testing and credits that do not expire.
 
 ## Installation
 
-1. Upload `modules/addons/kwtsms/` to the `modules/addons/` folder of your WHMCS.
+1. Download `kwtsms-whmcs-<version>.zip` from [Releases](https://github.com/kwtsms/kwtsms-whmcs/releases) (or the WHMCS
+   Marketplace) and upload its `modules/addons/kwtsms/` to the `modules/addons/` folder of your WHMCS. Use the release zip,
+   not a copy of this repository: the zip includes the `vendor/` folder the module needs.
 2. In the WHMCS admin go to **Setup > Addon Modules**, find **kwtSMS** and click **Activate**.
 3. Click **Configure** and give the admin roles that should use it access.
 
