@@ -35,7 +35,7 @@ free API testing and credits that do not expire.
 
 - WHMCS 8.12.x, 8.13.x, 9.0.x or 9.1.x, PHP 8.2 or 8.3 with `allow_url_fopen` on.
 - International phone number input enabled in WHMCS settings.
-- A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/
+- A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=whmcs&utm_medium=readme&utm_campaign=integrations
 
 ## Installation
 
