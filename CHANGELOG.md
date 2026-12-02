@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Clients whose language is Arabic now get the Arabic SMS templates (welcome and invoice paid). An empty Arabic template falls back to the English one.
+
 ## [1.0.1] - 2026-11-08
 
 ### Added

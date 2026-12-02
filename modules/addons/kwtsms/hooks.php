@@ -57,7 +57,9 @@ add_hook('ClientAdd', 1, function (array $vars): void {
         '{fullname}'  => htmlspecialchars(trim(($vars['firstname'] ?? '') . ' ' . ($vars['lastname'] ?? '')), ENT_QUOTES, 'UTF-8'),
     ];
 
-    $message = TemplateParser::parse('client_registration', $placeholders);
+    // 2026-12-02 07:51 +03: send the Arabic template to a client whose language is Arabic. Task #1954.
+    $lang = TemplateParser::languageFor($vars['language'] ?? '');
+    $message = TemplateParser::parse('client_registration', $placeholders, $lang);
     if ($message === null) {
         Logger::logDebug('info', 'hook:ClientAdd', 'Template disabled or empty, skipping', ['clientid' => $clientId]);
         return;
@@ -94,7 +96,8 @@ add_hook('InvoicePaid', 1, function (array $vars): void {
 
     $client = Capsule::table('tblclients')
         ->where('id', $clientId)
-        ->first(['firstname', 'lastname', 'phonenumber', 'currency']);
+        // 2026-12-02 07:51 +03: language added for the Arabic template. Task #1954.
+        ->first(['firstname', 'lastname', 'phonenumber', 'currency', 'language']);
 
     if ($client === null || empty($client->phonenumber)) {
         Logger::logDebug('info', 'hook:InvoicePaid', 'No phone on client, skipping', ['clientid' => $clientId]);
@@ -112,7 +115,9 @@ add_hook('InvoicePaid', 1, function (array $vars): void {
         '{invoiceduedate}' => $invoice->duedate ?? '',
     ];
 
-    $message = TemplateParser::parse('invoice_paid', $placeholders);
+    // 2026-12-02 07:51 +03: Arabic template for an Arabic client. Task #1954.
+    $lang = TemplateParser::languageFor($client->language ?? '');
+    $message = TemplateParser::parse('invoice_paid', $placeholders, $lang);
     if ($message === null) {
         Logger::logDebug('info', 'hook:InvoicePaid', 'Template disabled or empty, skipping', ['invoiceid' => $invoiceId]);
         return;

@@ -50,6 +50,15 @@ class TemplateParser
             ->where('setting', $settingKey)
             ->value('value');
 
+        // 2026-12-02 07:51 +03: an empty Arabic template falls back to the English one,
+        // so an Arabic client still gets the SMS. Task #1954.
+        if (empty($template) && $language === 'ar') {
+            $template = Capsule::table('tbladdonmodules')
+                ->where('module', self::MODULE)
+                ->where('setting', 'tpl_' . $event)
+                ->value('value');
+        }
+
         if (empty($template)) {
             return null;
         }
@@ -65,6 +74,26 @@ class TemplateParser
         ], $vars);
 
         return str_replace(array_keys($placeholders), array_values($placeholders), $template);
+    }
+
+    /**
+     * 2026-12-02 07:51 +03: template language for a client. Task #1954: Arabic
+     * templates were never sent because parse() was always called without a language.
+     * WHMCS stores the client's language as a name ('arabic', 'english', ...);
+     * empty = the system default language (tblconfiguration Language).
+     *
+     * @param string|null $clientLanguage tblclients.language
+     * @return string 'ar' or 'en'
+     */
+    public static function languageFor(?string $clientLanguage): string
+    {
+        $lang = strtolower(trim((string) $clientLanguage));
+        if ($lang === '') {
+            $lang = strtolower(trim((string) (Capsule::table('tblconfiguration')
+                ->where('setting', 'Language')
+                ->value('value') ?? '')));
+        }
+        return $lang === 'arabic' ? 'ar' : 'en';
     }
 
     /**
