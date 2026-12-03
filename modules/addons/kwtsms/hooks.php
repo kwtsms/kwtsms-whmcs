@@ -58,7 +58,13 @@ add_hook('ClientAdd', 1, function (array $vars): void {
     ];
 
     // 2026-12-02 07:51 +03: send the Arabic template to a client whose language is Arabic. Task #1954.
-    $lang = TemplateParser::languageFor($vars['language'] ?? '');
+    // 2026-12-03 20:43 +03: ClientAdd from the client-area sign-up carries no language in $vars (e2e: client saved
+    // 'arabic', SMS went out in English); read the saved client row when $vars has none. Task #1954.
+    $clientLang = (string) ($vars['language'] ?? '');
+    if ($clientLang === '' && $clientId > 0) {
+        $clientLang = (string) (Capsule::table('tblclients')->where('id', $clientId)->value('language') ?? '');
+    }
+    $lang = TemplateParser::languageFor($clientLang);
     $message = TemplateParser::parse('client_registration', $placeholders, $lang);
     if ($message === null) {
         Logger::logDebug('info', 'hook:ClientAdd', 'Template disabled or empty, skipping', ['clientid' => $clientId]);
