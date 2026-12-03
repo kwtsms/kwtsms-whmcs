@@ -141,9 +141,12 @@ def setup(pw_file, e, server_side=False):
     print('gateway connected, enabled, test mode on, admin phone = test number')
 
 
-def register(email, e, firstname='E2E'):
+def register(email, e, firstname='E2E', language=None):
     """Client-area registration as a visitor; returns the logged-in client Browser."""
     c = Browser()
+    # 2026-12-03 18:59 +03: optional client-area language (e.g. 'arabic') picked before registering, #1954.
+    if language:
+        c.get('/index.php?language=' + language)
     page = c.get('/register.php')
     local = e['KWTSMS_TEST_NUMBER'][3:] if e['KWTSMS_TEST_NUMBER'].startswith('965') else e['KWTSMS_TEST_NUMBER']
     data = {'token': token(page), 'register': 'true', 'firstname': firstname, 'lastname': 'Client', 'email': email,
@@ -216,6 +219,19 @@ def events(pw_file, e):
     rows = rows_since(base)
     ok = [r for r in rows if r['event'] == 'client_registration' and r['result'] == 'OK' and 'مرحبا' in r['message']]
     check('Arabic registration SMS', r.get('success') and len(ok) == 1, 'rows %d' % len(rows))
+
+    # 4b. 2026-12-03 18:59 +03, #1954: a client who registers in Arabic gets the Arabic template
+    # (tpl_client_registration_ar), while the English template is English.
+    module_ajax(b, 'gateway_action', {'action': 'save_templates', 'tpl_client_registration': 'Welcome {firstname} to {companyname}.'})
+    base = srv('prepare')['maxlog']
+    register('e2e.arlang.%s@example.com' % stamp, e, firstname='Ali', language='arabic')
+    rows = rows_since(base)
+    ok = [r for r in rows if r['event'] == 'client_registration' and r['result'] == 'OK' and r['phone'] == num
+          and re.search('[؀-ۿ]', r['message']) and 'Welcome' not in r['message']]
+    # 2026-12-03 19:51 +03: stored client language and message start in the line, to explain a failure, #1954.
+    lang = srv('client', 'e2e.arlang.%s@example.com' % stamp).get('language')
+    check('Arabic client gets the Arabic template', len(ok) == 1,
+          'rows %d, client language %r, message %r' % (len(rows), lang, rows[0]['message'][:25] if rows else ''))
 
     # 5. Event switched off: no SMS
     module_ajax(b, 'gateway_action', {'action': 'save_templates', 'evt_client_registration': '0'})

@@ -67,7 +67,8 @@ switch ($cmd) {
         break;
 
     case 'client':
-        $c = Capsule::table('tblclients')->where('email', $argv[2])->first(['id', 'phonenumber', 'country']);
+        // 2026-12-03 19:51 +03: language added, to see what WHMCS stored for a client who registered in Arabic, #1954.
+        $c = Capsule::table('tblclients')->where('email', $argv[2])->first(['id', 'phonenumber', 'country', 'language']);
         $out = $c ? (array) $c : [];
         break;
 
