@@ -29,3 +29,6 @@ docker/
 # Logs
 *.log
 __pycache__/
+# 2026-12-06 01:33 +03 integration: session notes written by the remember hook, never in git (Boss: workspace clean).
+.remember/
+**/.remember/
