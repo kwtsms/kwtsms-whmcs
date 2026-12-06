@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- Arabic: Sender ID wording matches the kwtSMS portal.
 - The admin pages use theme colour variables instead of fixed colours, so a custom admin theme can restyle them. The look is unchanged.
 
 ### Fixed

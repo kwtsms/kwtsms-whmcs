@@ -1,4 +1,5 @@
 <?php
+// 2026-12-06 10:45 +03: Sender ID AR term (اسم المرسل), kwtsms-terms
 /**
  * kwtSMS WHMCS Module: Language: Arabic
  *
@@ -25,7 +26,7 @@ $_ADDONLANG = [
     'gateway_enabled_label' => 'البوابة مفعّلة',
     'test_mode_label'       => 'وضع الاختبار',
     'current_balance'       => 'الرصيد الحالي',
-    'selected_senderid'     => 'معرف المرسل',
+    'selected_senderid'     => 'اسم المرسل',
     'last_sync_label'       => 'آخر مزامنة',
     'sent_today'            => 'مُرسَل اليوم',
     'failed_today'          => 'فشل اليوم',
@@ -38,7 +39,7 @@ $_ADDONLANG = [
     'btn_login'             => 'تسجيل الدخول',
     'btn_logout'            => 'تسجيل الخروج',
     'btn_reload'            => 'تحديث',
-    'sender_id_label'       => 'معرف المرسل',
+    'sender_id_label'       => 'اسم المرسل',
     'country_code_label'    => 'كود الدولة الافتراضي',
     'toggle_test_mode'      => 'وضع الاختبار',
     'toggle_gateway'        => 'تفعيل / تعطيل البوابة',
