@@ -9,6 +9,7 @@ if ($senderids_cache !== '') {
 }
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
+<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
@@ -38,19 +39,19 @@ if ($senderids_cache !== '') {
     <div id="kwt-connected-state">
         <table style="font-size:13px;border-collapse:collapse">
             <tr>
-                <td style="padding:4px 0;color:#888;width:140px;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Status</td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);width:140px;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Status</td>
                 <td><span class="kwt-badge kwt-badge-on">Connected</span></td>
             </tr>
             <tr>
-                <td style="padding:4px 0;color:#888;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Username</td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Username</td>
                 <td style="font-weight:700"><?= htmlspecialchars($api_username) ?></td>
             </tr>
             <tr>
-                <td style="padding:4px 0;color:#888;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Balance</td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Balance</td>
                 <td style="font-weight:700"><?= $last_balance !== '' ? number_format((float) $last_balance, 2) . ' credits' : '-' ?></td>
             </tr>
             <tr>
-                <td style="padding:4px 0;color:#888;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Last Sync</td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Last Sync</td>
                 <td><?= htmlspecialchars($last_sync ?: 'Never') ?></td>
             </tr>
         </table>
@@ -176,7 +177,7 @@ if ($senderids_cache !== '') {
 <div class="kwt-card">
     <div class="kwt-card-title">Send Test SMS</div>
     <?php if (!$isConfigured): ?>
-    <p style="font-size:13px;color:#888;margin:0">Configure gateway credentials first.</p>
+    <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">Configure gateway credentials first.</p>
     <?php else: ?>
     <div class="kwt-form-group">
         <label for="kwt-test-phone">Phone Number</label>
@@ -185,10 +186,10 @@ if ($senderids_cache !== '') {
     </div>
     <button class="btn-kwt" style="width:100%" onclick="kwtSendTestSms()">Send Test SMS</button>
     <div id="kwt-test-msg" class="kwt-msg" style="margin-top:10px"></div>
-    <div style="margin-top:14px;padding:10px;background:#f8f8f8;border-radius:4px;font-size:12px;color:#888;line-height:1.5">
-        Test mode is currently <strong style="color:<?= $test_mode === '1' ? '#27ae60' : '#e74c3c' ?>"><?= $test_mode === '1' ? 'ON' : 'OFF' ?></strong>.
+    <div style="margin-top:14px;padding:10px;background:var(--kwt-surface-head);border-radius:4px;font-size:12px;color:var(--kwt-text-muted);line-height:1.5">
+        Test mode is currently <strong style="color:<?= $test_mode === '1' ? 'var(--kwt-ok)' : 'var(--kwt-danger)' ?>"><?= $test_mode === '1' ? 'ON' : 'OFF' ?></strong>.
         <?php if ($test_mode === '1'): ?>
-        The test SMS will queue but not be delivered. Check your <a href="https://www.kwtsms.com/account/" target="_blank" style="color:#FFA200">kwtSMS dashboard queue</a> to confirm receipt.
+        The test SMS will queue but not be delivered. Check your <a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary)">kwtSMS dashboard queue</a> to confirm receipt.
         <?php else: ?>
         Test mode is off: this message will be delivered and credits will be consumed.
         <?php endif; ?>

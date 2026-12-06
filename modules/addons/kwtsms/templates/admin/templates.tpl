@@ -30,6 +30,7 @@ foreach ($events as $key => $meta) {
 }
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
+<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
@@ -39,8 +40,8 @@ foreach ($events as $key => $meta) {
 
 <div class="kwt-card">
     <div class="kwt-card-title">SMS Templates</div>
-    <p style="font-size:13px;color:#666;margin:0 0 20px">
-        Customize the SMS text for each event. Use <code style="background:#f0f0f0;padding:2px 5px;border-radius:3px;font-size:12px">{placeholders}</code> to insert dynamic values.
+    <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
+        Customize the SMS text for each event. Use <code style="background:var(--kwt-line-soft);padding:2px 5px;border-radius:3px;font-size:12px">{placeholders}</code> to insert dynamic values.
         Messages are billed per page: 160 chars (English) or 70 chars (Arabic).
     </p>
 

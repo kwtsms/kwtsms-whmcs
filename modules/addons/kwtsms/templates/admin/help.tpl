@@ -1,5 +1,6 @@
 <?php declare(strict_types=1); ?>
 <?php include __DIR__ . '/_style.php'; ?>
+<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
@@ -14,7 +15,7 @@
         <div class="kwt-step-num">1</div>
         <div class="kwt-step-content">
             <h4>Get your API credentials</h4>
-            <p>Log in to your kwtSMS account at <a href="https://www.kwtsms.com/account/" target="_blank" style="color:#FFA200">kwtsms.com</a>. Go to Account &gt; API Settings. Note your API username and API password (different from your mobile login).</p>
+            <p>Log in to your kwtSMS account at <a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary)">kwtsms.com</a>. Go to Account &gt; API Settings. Note your API username and API password (different from your mobile login).</p>
         </div>
     </div>
 
@@ -22,7 +23,7 @@
         <div class="kwt-step-num">2</div>
         <div class="kwt-step-content">
             <h4>Connect your gateway</h4>
-            <p>Go to the <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:#FFA200">Settings tab</a>. Enter your API username and password, then click <strong>Connect to kwtSMS</strong>. Your balance and sender IDs will be loaded automatically.</p>
+            <p>Go to the <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:var(--kwt-primary)">Settings tab</a>. Enter your API username and password, then click <strong>Connect to kwtSMS</strong>. Your balance and sender IDs will be loaded automatically.</p>
         </div>
     </div>
 
@@ -38,7 +39,7 @@
         <div class="kwt-step-num">4</div>
         <div class="kwt-step-content">
             <h4>Test the connection</h4>
-            <p>Keep Test Mode <strong>ON</strong>. Enter your phone number in the Test SMS box and click Send. Check your <a href="https://www.kwtsms.com/account/" target="_blank" style="color:#FFA200">kwtSMS dashboard queue</a> to confirm the message arrived. Delete it from the queue to recover any held credits.</p>
+            <p>Keep Test Mode <strong>ON</strong>. Enter your phone number in the Test SMS box and click Send. Check your <a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary)">kwtSMS dashboard queue</a> to confirm the message arrived. Delete it from the queue to recover any held credits.</p>
         </div>
     </div>
 
@@ -54,7 +55,7 @@
         <div class="kwt-step-num">6</div>
         <div class="kwt-step-content">
             <h4>Customize templates (optional)</h4>
-            <p>Visit the <a href="<?= htmlspecialchars($modulelink) ?>&tab=templates" style="color:#FFA200">Templates tab</a> to edit the SMS text for each event. Use <code style="background:#f0f0f0;padding:1px 4px;border-radius:3px;font-size:12px">{placeholders}</code> for dynamic content like client names and invoice amounts.</p>
+            <p>Visit the <a href="<?= htmlspecialchars($modulelink) ?>&tab=templates" style="color:var(--kwt-primary)">Templates tab</a> to edit the SMS text for each event. Use <code style="background:var(--kwt-line-soft);padding:1px 4px;border-radius:3px;font-size:12px">{placeholders}</code> for dynamic content like client names and invoice amounts.</p>
         </div>
     </div>
 </div>
@@ -85,17 +86,17 @@
 <div class="kwt-card">
     <div class="kwt-card-title">Resources</div>
     <ul style="list-style:none;padding:0;margin:0;font-size:13px">
-        <li style="padding:8px 0;border-bottom:1px solid #f0f0f0"><a href="https://www.kwtsms.com/account/" target="_blank" style="color:#FFA200;text-decoration:none">kwtSMS Dashboard</a></li>
-        <li style="padding:8px 0;border-bottom:1px solid #f0f0f0"><a href="https://www.kwtsms.com/developers.html" target="_blank" style="color:#FFA200;text-decoration:none">API Documentation</a></li>
-        <li style="padding:8px 0;border-bottom:1px solid #f0f0f0"><a href="https://www.kwtsms.com/sender-id-help.html" target="_blank" style="color:#FFA200;text-decoration:none">Sender ID Help</a></li>
-        <li style="padding:8px 0;border-bottom:1px solid #f0f0f0"><a href="https://www.kwtsms.com/faq_all.php" target="_blank" style="color:#FFA200;text-decoration:none">FAQ</a></li>
-        <li style="padding:8px 0"><a href="https://www.kwtsms.com/support.html" target="_blank" style="color:#FFA200;text-decoration:none">Contact Support</a></li>
+        <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary);text-decoration:none">kwtSMS Dashboard</a></li>
+        <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/developers.html" target="_blank" style="color:var(--kwt-primary);text-decoration:none">API Documentation</a></li>
+        <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/sender-id-help.html" target="_blank" style="color:var(--kwt-primary);text-decoration:none">Sender ID Help</a></li>
+        <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/faq_all.php" target="_blank" style="color:var(--kwt-primary);text-decoration:none">FAQ</a></li>
+        <li style="padding:8px 0"><a href="https://www.kwtsms.com/support.html" target="_blank" style="color:var(--kwt-primary);text-decoration:none">Contact Support</a></li>
     </ul>
 </div>
 
 <div class="kwt-card">
     <div class="kwt-card-title">Important Notes</div>
-    <ul style="font-size:12px;color:#666;padding-left:16px;margin:0;line-height:1.8">
+    <ul style="font-size:12px;color:var(--kwt-text-2);padding-left:16px;margin:0;line-height:1.8">
         <li>Always use Test Mode during development.</li>
         <li>KWT-SMS sender is for testing only: blocked on Virgin Kuwait.</li>
         <li>For OTP delivery, use a Transactional sender ID.</li>
@@ -109,24 +110,24 @@
     <div class="kwt-card-title">Module Info</div>
     <table style="font-size:12px;width:100%;border-collapse:collapse">
         <tr>
-            <td style="padding:4px 0;color:#888">Module</td>
+            <td style="padding:4px 0;color:var(--kwt-text-muted)">Module</td>
             <td style="font-weight:700;text-align:right">kwtSMS</td>
         </tr>
         <tr>
-            <td style="padding:4px 0;color:#888">Version</td>
+            <td style="padding:4px 0;color:var(--kwt-text-muted)">Version</td>
             <?php /* 2026-11-08 08:26 +03: version from GatewayManager::VERSION, not hard-coded (whmcs-101-release) */ ?><td style="font-weight:700;text-align:right"><?= htmlspecialchars(\KwtSMS\WHMCS\GatewayManager::VERSION) ?></td>
         </tr>
         <tr>
-            <td style="padding:4px 0;color:#888">WHMCS</td>
+            <td style="padding:4px 0;color:var(--kwt-text-muted)">WHMCS</td>
             <td style="font-weight:700;text-align:right">8.12+ / 9.x</td>
         </tr>
         <tr>
-            <td style="padding:4px 0;color:#888">Gateway</td>
+            <td style="padding:4px 0;color:var(--kwt-text-muted)">Gateway</td>
             <td style="font-weight:700;text-align:right">kwtsms.com</td>
         </tr>
         <tr>
-            <td style="padding:4px 0;color:#888">Support</td>
-            <td style="font-weight:700;text-align:right"><a href="mailto:support@kwtsms.com" style="color:#FFA200">Email</a></td>
+            <td style="padding:4px 0;color:var(--kwt-text-muted)">Support</td>
+            <td style="font-weight:700;text-align:right"><a href="mailto:support@kwtsms.com" style="color:var(--kwt-primary)">Email</a></td>
         </tr>
     </table>
 </div>

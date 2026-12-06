@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- The admin pages use theme colour variables instead of fixed colours, so a custom admin theme can restyle them. The look is unchanged.
+
 ### Fixed
 - Clients whose language is Arabic now get the Arabic SMS templates (welcome and invoice paid). An empty Arabic template falls back to the English one.
 

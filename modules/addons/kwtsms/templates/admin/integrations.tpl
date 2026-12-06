@@ -1,13 +1,14 @@
 <?php declare(strict_types=1); ?>
 <?php include __DIR__ . '/_style.php'; ?>
+<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
 <div class="kwt-card">
     <div class="kwt-card-title">Admin Notifications</div>
-    <p style="font-size:13px;color:#666;margin:0 0 20px">
+    <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
         Configure which WHMCS events trigger SMS alerts to your admin phone numbers.
-        Admin phone numbers are set in the <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:#FFA200">Settings tab</a>.
+        Admin phone numbers are set in the <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:var(--kwt-primary)">Settings tab</a>.
     </p>
 
     <!-- Phase 1: New Order -->
@@ -72,7 +73,7 @@
 <!-- Client Notifications (Phase 2 preview) -->
 <div class="kwt-card">
     <div class="kwt-card-title">Client Notifications <span class="kwt-badge kwt-badge-phase2" style="vertical-align:middle">Phase 2</span></div>
-    <p style="font-size:13px;color:#888;margin:0 0 14px">Coming in the next version: per-event toggle for all client-facing SMS notifications.</p>
+    <p style="font-size:13px;color:var(--kwt-text-muted);margin:0 0 14px">Coming in the next version: per-event toggle for all client-facing SMS notifications.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">
     <?php
     $phase2ClientEvents = [
@@ -83,8 +84,8 @@
     ];
     foreach ($phase2ClientEvents as $evtName):
     ?>
-    <div style="padding:8px 12px;background:#f8f8f8;border-radius:4px;font-size:12px;color:#888;display:flex;align-items:center;gap:8px">
-        <span style="width:8px;height:8px;background:#ddd;border-radius:50%;display:inline-block"></span>
+    <div style="padding:8px 12px;background:var(--kwt-surface-head);border-radius:4px;font-size:12px;color:var(--kwt-text-muted);display:flex;align-items:center;gap:8px">
+        <span style="width:8px;height:8px;background:var(--kwt-line-strong);border-radius:50%;display:inline-block"></span>
         <?= htmlspecialchars($evtName) ?>
     </div>
     <?php endforeach; ?>
