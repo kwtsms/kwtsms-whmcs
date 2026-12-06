@@ -91,7 +91,9 @@ add_hook('InvoicePaid', 1, function (array $vars): void {
     $invoice = Capsule::table('tblinvoices')
         ->where('id', $invoiceId)
         // 2026-11-08 08:43 +03: tblinvoices has no currency column; the old 'currencysymbol' select threw and no SMS was sent (whmcs-e2e)
-        ->first(['userid', 'total', 'duedate']);
+        // 2026-12-06 12:26 +03: invoicenum added: WHMCS shows invoicenum as the invoice number when it is set
+        // (sequential numbering, imported invoices); the SMS must quote the number the client sees. Task #1153.
+        ->first(['userid', 'total', 'duedate', 'invoicenum']);
 
     if ($invoice === null) {
         Logger::logDebug('warning', 'hook:InvoicePaid', 'Invoice not found', ['invoiceid' => $invoiceId]);
@@ -113,10 +115,13 @@ add_hook('InvoicePaid', 1, function (array $vars): void {
     // 2026-11-08 08:43 +03: currency prefix/suffix from the client's currency (whmcs-e2e)
     $currency = Capsule::table('tblcurrencies')->where('id', (int) ($client->currency ?? 0))->first(['prefix', 'suffix']);
     $amount = trim(($currency->prefix ?? '') . number_format((float) $invoice->total, 2) . ($currency->suffix ?? ''));
+    // 2026-12-06 12:26 +03: the number the client sees (invoicenum when set). Task #1153.
+    $invoiceNum = trim((string) ($invoice->invoicenum ?? ''));
     $placeholders = [
         '{firstname}'      => htmlspecialchars($client->firstname ?? '', ENT_QUOTES, 'UTF-8'),
         '{fullname}'       => htmlspecialchars(trim(($client->firstname ?? '') . ' ' . ($client->lastname ?? '')), ENT_QUOTES, 'UTF-8'),
-        '{invoiceid}'      => (string) $invoiceId,
+        // 2026-12-06 12:26 +03: invoicenum when set, else the id (same rule as the WHMCS client area). Task #1153.
+        '{invoiceid}'      => $invoiceNum !== '' ? $invoiceNum : (string) $invoiceId,
         '{invoiceamount}'  => $amount,
         '{invoiceduedate}' => $invoice->duedate ?? '',
     ];

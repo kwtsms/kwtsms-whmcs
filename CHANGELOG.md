@@ -8,6 +8,7 @@
 
 ### Fixed
 - Clients whose language is Arabic now get the Arabic SMS templates (welcome and invoice paid). An empty Arabic template falls back to the English one.
+- The invoice paid SMS now quotes the invoice number the client sees: the custom invoice number when WHMCS has one (sequential numbering or imported invoices), else the invoice ID.
 
 ## [1.0.1] - 2026-11-08
 
