@@ -113,8 +113,14 @@ add_hook('InvoicePaid', 1, function (array $vars): void {
     }
 
     // 2026-11-08 08:43 +03: currency prefix/suffix from the client's currency (whmcs-e2e)
-    $currency = Capsule::table('tblcurrencies')->where('id', (int) ($client->currency ?? 0))->first(['prefix', 'suffix']);
-    $amount = trim(($currency->prefix ?? '') . number_format((float) $invoice->total, 2) . ($currency->suffix ?? ''));
+    // 2026-12-07 18:03 +03: code added; 3-decimal currencies (KWD, BHD, OMR, JOD, IQD, LYD, TND) print 3 decimals,
+    // so KD 12.500 never reads 12.50 (manager template-qa c29392). Task #1153.
+    $currency = Capsule::table('tblcurrencies')->where('id', (int) ($client->currency ?? 0))
+        ->first(['code', 'prefix', 'suffix']);
+    $threeDecimals = ['KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'LYD', 'TND'];
+    $decimals = in_array(strtoupper((string) ($currency->code ?? '')), $threeDecimals, true) ? 3 : 2;
+    $amount = trim(($currency->prefix ?? '') . number_format((float) $invoice->total, $decimals)
+        . ($currency->suffix ?? ''));
     // 2026-12-06 12:26 +03: the number the client sees (invoicenum when set). Task #1153.
     $invoiceNum = trim((string) ($invoice->invoicenum ?? ''));
     $placeholders = [
