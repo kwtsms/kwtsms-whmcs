@@ -8,6 +8,7 @@
 
 ### Fixed
 - The invoice paid SMS prints 3 decimals for 3-decimal currencies (KWD, BHD, OMR, JOD, IQD, LYD, TND): KD 12.500, not KD 12.50.
+- The default Arabic invoice paid SMS is shorter, so it fits in 1 SMS part for long names and amounts. Upgrading does not change a template you already saved.
 - Clients whose language is Arabic now get the Arabic SMS templates (welcome and invoice paid). An empty Arabic template falls back to the English one.
 - The invoice paid SMS now quotes the invoice number the client sees: the custom invoice number when WHMCS has one (sequential numbering or imported invoices), else the invoice ID.
 

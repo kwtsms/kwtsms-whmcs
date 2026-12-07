@@ -109,7 +109,10 @@ class TemplateParser
             'tpl_client_registration_ar' => 'مرحباً {firstname}، أهلاً بك في {companyname}! تم إنشاء حسابك بنجاح.',
             'tpl_invoice_paid'           =>
                 'Hi {firstname}, invoice #{invoiceid} for {invoiceamount} has been paid. Thank you, {companyname}.',
-            'tpl_invoice_paid_ar'        => 'مرحباً {firstname}، تم دفع الفاتورة #{invoiceid} بمبلغ {invoiceamount}. شكراً، {companyname}.',
+            // 2026-12-07 18:33 +03: greeting dropped so the Arabic SMS stays 1 part (70 Unicode chars) for long names
+            // and KD 12.500 amounts (manager template-qa c29418: was 72 chars = 2 parts). Task #1153.
+            'tpl_invoice_paid_ar'        =>
+                'تم دفع الفاتورة #{invoiceid} بمبلغ {invoiceamount}. شكراً، {companyname}.',
             'tpl_admin_new_order'        => 'New order #{orderid} placed by {fullname}. Login to review: {companyname}.',
         ];
     }
