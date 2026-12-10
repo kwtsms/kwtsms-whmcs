@@ -25,6 +25,7 @@ if (!defined('WHMCS')) {
 }
 
 use WHMCS\Database\Capsule;
+use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\Logger;
 use KwtSMS\WHMCS\TemplateParser;
@@ -112,7 +113,8 @@ function kwtsms_activate(): array
             'evt_invoice_paid'          => '1',
             'evt_admin_new_order'       => '1',
             'admin_evt_admin_new_order' => '1',
-        ], TemplateParser::defaultTemplates());
+        // 2026-12-10 13:06 +03: new 1.1.0 events: client ON except service_terminated, admin OFF. Boss 3166, #1153.
+        ], Events::defaultToggles(true), TemplateParser::defaultTemplates());
 
         foreach ($defaults as $key => $value) {
             Capsule::table('tbladdonmodules')->updateOrInsert(
@@ -124,6 +126,26 @@ function kwtsms_activate(): array
         return ['status' => 'success', 'description' => 'kwtSMS module activated. Go to the addon and configure your gateway settings.'];
     } catch (\Exception $e) {
         return ['status' => 'error', 'description' => 'Activation failed: ' . $e->getMessage()];
+    }
+}
+
+/**
+ * 2026-12-10 13:06 +03: WHMCS calls this when the module version changes (no re-activation on a live site).
+ * Inserts the 1.1.0 event settings that are missing, toggles OFF, and never overwrites a saved template, so the
+ * site sends nothing new until an admin switches each event on. Boss 3166, #1153.
+ *
+ * @param array<string, mixed> $vars ['version' => previously installed version]
+ */
+function kwtsms_upgrade(array $vars): void
+{
+    try {
+        $n = Events::upgrade();
+        Logger::logDebug('info', 'kwtsms_upgrade', 'Upgrade seeded missing event settings', [
+            'from' => (string) ($vars['version'] ?? ''),
+            'inserted' => $n,
+        ]);
+    } catch (\Throwable $e) {
+        Logger::logDebug('error', 'kwtsms_upgrade', 'Upgrade failed: ' . $e->getMessage());
     }
 }
 
@@ -220,6 +242,11 @@ function kwtsms_output(array $vars): void
         'debug_log_enabled'    => GatewayManager::get('debug_log_enabled'),
         'admin_phones'         => GatewayManager::get('admin_phones'),
         'admin_evt_new_order'  => GatewayManager::get('admin_evt_admin_new_order'),
+        // 2026-12-10 13:06 +03: admin gates of the new admin events, for the Integrations tab. Boss 3166, #1153.
+        'admin_evt_gates'      => array_combine(
+            Events::adminGateKeys(),
+            array_map(static fn(string $k): string => GatewayManager::get($k), Events::adminGateKeys())
+        ),
         // 2026-11-08 08:17 +03: token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token'] (whmcs-91-compat)
         'whmcs_token'          => kwtsms_csrf_token(),
     ];

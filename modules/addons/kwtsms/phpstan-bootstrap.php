@@ -31,6 +31,8 @@ namespace Illuminate\Database\Query {
         public function get(array $columns = ['*']): \Illuminate\Support\Collection { return new \Illuminate\Support\Collection(); }
         public function value(string $column): mixed { return null; }
         public function count(): int { return 0; }
+        // 2026-12-10 13:11 +03: exists() used by Events::upgrade(). Boss 3166, #1153.
+        public function exists(): bool { return false; }
         public function orderBy(string $column, string $direction = 'asc'): static { return $this; }
         public function offset(int $value): static { return $this; }
         public function limit(int $value): static { return $this; }

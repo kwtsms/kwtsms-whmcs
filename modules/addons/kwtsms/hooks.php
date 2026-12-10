@@ -13,6 +13,10 @@
  *   AfterShoppingCartCheckout -- SMS to admin(s) on new order
  *   DailyCronJob            -- daily balance/senderid/coverage sync
  *
+ * 1.1.0 hooks (2026-12-10 13:08 +03, Boss 3166, #1153): InvoiceCreated, InvoicePaymentReminder, InvoicePaid (admin,
+ *   priority 2), AfterShoppingCartCheckout (client, priority 2), AfterModuleCreate/Suspend/Unsuspend/Terminate,
+ *   TicketAdminReply, AfterRegistrarRegistration/Renewal, TicketOpen (admin), CancellationRequest (admin).
+ *
  * All SMS sends delegate to SmsHelper::send(). No hook reimplements send logic.
  *
  * Related files: lib/SmsHelper.php, lib/TemplateParser.php, lib/CronHelper.php,
@@ -34,6 +38,7 @@ use KwtSMS\WHMCS\SmsHelper;
 use KwtSMS\WHMCS\TemplateParser;
 use KwtSMS\WHMCS\CronHelper;
 use KwtSMS\WHMCS\GatewayManager;
+use KwtSMS\WHMCS\HookSupport; // 2026-12-10 13:08 +03: helpers of the 1.1.0 hooks. Boss 3166, #1153
 use KwtSMS\WHMCS\Logger;
 
 /**
@@ -199,6 +204,239 @@ add_hook('AfterShoppingCartCheckout', 1, function (array $vars): void {
     }
 
     SmsHelper::send(array_values($phones), $message, 'admin_new_order', 'admin', null);
+});
+
+/*
+ * 2026-12-10 13:08 +03: 1.1.0 events (Boss 3166, #1153). Every body runs inside HookSupport::guard(), every early
+ * return is logged by HookSupport (Logger::logDebug), SMS goes through SmsHelper::send. New events stay OFF on an
+ * upgraded site until an admin enables them (kwtsms_upgrade).
+ */
+
+/**
+ * InvoiceCreated -- client SMS: new invoice number, amount, due date.
+ * $vars: invoiceid, status, source, user. Skips zero-total and non-Unpaid (Draft, Paid, Cancelled) invoices.
+ */
+add_hook('InvoiceCreated', 1, function (array $vars): void {
+    HookSupport::guard('hook:InvoiceCreated', function () use ($vars): void {
+        $invoiceId = (int) ($vars['invoiceid'] ?? 0);
+        $ctx = $invoiceId > 0 ? HookSupport::invoiceContext($invoiceId) : null;
+        if ($ctx === null) {
+            Logger::logDebug('warning', 'hook:InvoiceCreated', 'Invoice not found, skipping', ['invoiceid' => $invoiceId]);
+            return;
+        }
+        if ((float) $ctx['invoice']->total <= 0) {
+            Logger::logDebug('info', 'hook:InvoiceCreated', 'Invoice total is 0, skipping', ['invoiceid' => $invoiceId]);
+            return;
+        }
+        if ((string) $ctx['invoice']->status !== 'Unpaid') {
+            Logger::logDebug('info', 'hook:InvoiceCreated', 'Invoice is not Unpaid, skipping', [
+                'invoiceid' => $invoiceId, 'status' => (string) $ctx['invoice']->status,
+            ]);
+            return;
+        }
+        HookSupport::sendToClient('invoice_created', 'hook:InvoiceCreated', (int) $ctx['invoice']->userid, [
+            '{invoiceid}'      => $ctx['number'],
+            '{invoiceamount}'  => HookSupport::esc($ctx['amount']),
+            '{invoiceduedate}' => (string) ($ctx['invoice']->duedate ?? ''),
+        ], $ctx['client']);
+    });
+});
+
+/**
+ * InvoicePaymentReminder -- client SMS: one neutral text for the reminder and the first/second/third overdue notices.
+ * $vars: invoiceid, type (reminder, firstoverdue, secondoverdue, thirdoverdue).
+ */
+add_hook('InvoicePaymentReminder', 1, function (array $vars): void {
+    HookSupport::guard('hook:InvoicePaymentReminder', function () use ($vars): void {
+        $invoiceId = (int) ($vars['invoiceid'] ?? 0);
+        $ctx = $invoiceId > 0 ? HookSupport::invoiceContext($invoiceId) : null;
+        if ($ctx === null) {
+            Logger::logDebug('warning', 'hook:InvoicePaymentReminder', 'Invoice not found, skipping', ['invoiceid' => $invoiceId]);
+            return;
+        }
+        HookSupport::sendToClient('invoice_reminder', 'hook:InvoicePaymentReminder', (int) $ctx['invoice']->userid, [
+            '{invoiceid}'      => $ctx['number'],
+            '{invoiceamount}'  => HookSupport::esc($ctx['amount']),
+            '{invoiceduedate}' => (string) ($ctx['invoice']->duedate ?? ''),
+        ], $ctx['client']);
+    });
+});
+
+/**
+ * InvoicePaid (admin side) -- second hook, priority 2, so the client hook above stays untouched.
+ * $vars: invoiceid. Sends to admin_phones when admin_evt_admin_invoice_paid = 1.
+ */
+add_hook('InvoicePaid', 2, function (array $vars): void {
+    HookSupport::guard('hook:InvoicePaid:admin', function () use ($vars): void {
+        $invoiceId = (int) ($vars['invoiceid'] ?? 0);
+        // Gate first: a switched-off alert costs no queries beyond this one.
+        if (GatewayManager::get('admin_evt_admin_invoice_paid') !== '1') {
+            Logger::logDebug('info', 'hook:InvoicePaid:admin', 'Admin event switched off, skipping', ['invoiceid' => $invoiceId]);
+            return;
+        }
+        $ctx = $invoiceId > 0 ? HookSupport::invoiceContext($invoiceId) : null;
+        if ($ctx === null) {
+            Logger::logDebug('warning', 'hook:InvoicePaid:admin', 'Invoice not found, skipping', ['invoiceid' => $invoiceId]);
+            return;
+        }
+        $client = $ctx['client'];
+        HookSupport::sendToAdmins('admin_invoice_paid', 'hook:InvoicePaid:admin', [
+            '{invoiceid}'     => $ctx['number'],
+            '{invoiceamount}' => HookSupport::esc($ctx['amount']),
+            '{fullname}'      => HookSupport::esc($client ? trim(($client->firstname ?? '') . ' ' . ($client->lastname ?? '')) : 'Unknown'),
+        ]);
+    });
+});
+
+/**
+ * AfterShoppingCartCheckout (client side) -- second hook, priority 2; the admin alert hook above is untouched.
+ * $vars: OrderID, OrderNumber, InvoiceID, ServiceIDs, TotalDue (UserID is not passed: read from tblorders).
+ */
+add_hook('AfterShoppingCartCheckout', 2, function (array $vars): void {
+    HookSupport::guard('hook:AfterShoppingCartCheckout:client', function () use ($vars): void {
+        $orderId = (int) ($vars['OrderID'] ?? 0);
+        $order = $orderId > 0
+            ? Capsule::table('tblorders')->where('id', $orderId)->first(['userid', 'amount', 'ordernum'])
+            : null;
+        if ($order === null) {
+            Logger::logDebug('warning', 'hook:AfterShoppingCartCheckout:client', 'Order not found, skipping', ['orderid' => $orderId]);
+            return;
+        }
+        $client = Capsule::table('tblclients')->where('id', (int) $order->userid)
+            ->first(['firstname', 'lastname', 'phonenumber', 'currency', 'language']);
+        // The number the client sees: ordernum when set, else the id.
+        $number = trim((string) ($order->ordernum ?? ''));
+        HookSupport::sendToClient('order_confirmation', 'hook:AfterShoppingCartCheckout:client', (int) $order->userid, [
+            '{orderid}'    => $number !== '' ? $number : (string) $orderId,
+            '{ordertotal}' => HookSupport::esc(HookSupport::money((float) $order->amount, (int) ($client->currency ?? 0))),
+        ], $client);
+    });
+});
+
+/** AfterModuleCreate -- client SMS: service is active. $vars: params (serviceid, userid, domain, ...). */
+add_hook('AfterModuleCreate', 1, function (array $vars): void {
+    HookSupport::guard('hook:AfterModuleCreate', function () use ($vars): void {
+        HookSupport::serviceEvent('service_active', 'hook:AfterModuleCreate', $vars);
+    });
+});
+
+/** AfterModuleSuspend -- client SMS: service suspended. $vars: params (serviceid, ...). */
+add_hook('AfterModuleSuspend', 1, function (array $vars): void {
+    HookSupport::guard('hook:AfterModuleSuspend', function () use ($vars): void {
+        HookSupport::serviceEvent('service_suspended', 'hook:AfterModuleSuspend', $vars);
+    });
+});
+
+/** AfterModuleUnsuspend -- client SMS: service reactivated. $vars: params (serviceid, ...). */
+add_hook('AfterModuleUnsuspend', 1, function (array $vars): void {
+    HookSupport::guard('hook:AfterModuleUnsuspend', function () use ($vars): void {
+        HookSupport::serviceEvent('service_unsuspended', 'hook:AfterModuleUnsuspend', $vars);
+    });
+});
+
+/** AfterModuleTerminate -- client SMS: service terminated. $vars: params (serviceid, ...). */
+add_hook('AfterModuleTerminate', 1, function (array $vars): void {
+    HookSupport::guard('hook:AfterModuleTerminate', function () use ($vars): void {
+        HookSupport::serviceEvent('service_terminated', 'hook:AfterModuleTerminate', $vars);
+    });
+});
+
+/**
+ * TicketAdminReply -- client SMS: ticket number and subject only. The reply text ($vars['message']) is never read.
+ * $vars: ticketid, replyid, deptid, deptname, subject, message, priority, admin, status.
+ */
+add_hook('TicketAdminReply', 1, function (array $vars): void {
+    HookSupport::guard('hook:TicketAdminReply', function () use ($vars): void {
+        $ticketId = (int) ($vars['ticketid'] ?? 0);
+        $ticket = $ticketId > 0 ? Capsule::table('tbltickets')->where('id', $ticketId)->first(['tid', 'userid', 'title']) : null;
+        if ($ticket === null) {
+            Logger::logDebug('warning', 'hook:TicketAdminReply', 'Ticket not found, skipping', ['ticketid' => $ticketId]);
+            return;
+        }
+        if ((int) $ticket->userid === 0) {
+            Logger::logDebug('info', 'hook:TicketAdminReply', 'Ticket has no client account (guest), skipping', ['ticketid' => $ticketId]);
+            return;
+        }
+        $subject = (string) ($vars['subject'] ?? '') !== '' ? (string) $vars['subject'] : (string) ($ticket->title ?? '');
+        HookSupport::sendToClient('ticket_reply', 'hook:TicketAdminReply', (int) $ticket->userid, [
+            '{ticketid}'      => HookSupport::esc((string) $ticket->tid),
+            '{ticketsubject}' => HookSupport::esc(HookSupport::cut($subject, 40)),
+        ]);
+    });
+});
+
+/** AfterRegistrarRegistration -- client SMS: domain registered. $vars: params (domainid, ...). */
+add_hook('AfterRegistrarRegistration', 1, function (array $vars): void {
+    HookSupport::guard('hook:AfterRegistrarRegistration', function () use ($vars): void {
+        HookSupport::domainEvent('domain_registered', 'hook:AfterRegistrarRegistration', $vars);
+    });
+});
+
+/** AfterRegistrarRenewal -- client SMS: domain renewed. $vars: params (domainid, ...). */
+add_hook('AfterRegistrarRenewal', 1, function (array $vars): void {
+    HookSupport::guard('hook:AfterRegistrarRenewal', function () use ($vars): void {
+        HookSupport::domainEvent('domain_renewed', 'hook:AfterRegistrarRenewal', $vars);
+    });
+});
+
+/**
+ * TicketOpen -- admin SMS: ticket number, department, client name. The message body is never read.
+ * $vars: ticketid, userid, deptid, deptname, subject, message, priority.
+ */
+add_hook('TicketOpen', 1, function (array $vars): void {
+    HookSupport::guard('hook:TicketOpen', function () use ($vars): void {
+        $ticketId = (int) ($vars['ticketid'] ?? 0);
+        if (GatewayManager::get('admin_evt_admin_ticket_open') !== '1') {
+            Logger::logDebug('info', 'hook:TicketOpen', 'Admin event switched off, skipping', ['ticketid' => $ticketId]);
+            return;
+        }
+        $ticket = $ticketId > 0 ? Capsule::table('tbltickets')->where('id', $ticketId)->first(['tid', 'userid', 'did', 'name']) : null;
+        if ($ticket === null) {
+            Logger::logDebug('warning', 'hook:TicketOpen', 'Ticket not found, skipping', ['ticketid' => $ticketId]);
+            return;
+        }
+        $department = (string) ($vars['deptname'] ?? '');
+        if ($department === '') {
+            $department = (string) (Capsule::table('tblticketdepartments')->where('id', (int) $ticket->did)->value('name') ?? '');
+        }
+        $name = trim((string) ($ticket->name ?? ''));
+        if ((int) $ticket->userid > 0) {
+            $c = Capsule::table('tblclients')->where('id', (int) $ticket->userid)->first(['firstname', 'lastname']);
+            $name = $c ? trim(($c->firstname ?? '') . ' ' . ($c->lastname ?? '')) : $name;
+        }
+        HookSupport::sendToAdmins('admin_ticket_open', 'hook:TicketOpen', [
+            '{ticketid}'   => HookSupport::esc((string) $ticket->tid),
+            '{department}' => HookSupport::esc($department),
+            '{fullname}'   => HookSupport::esc($name !== '' ? $name : 'Guest'),
+        ]);
+    });
+});
+
+/**
+ * CancellationRequest -- admin SMS: client, product, type.
+ * $vars: userid, relid (service id), reason, type (Immediate or End of Billing Period). The reason is never sent.
+ */
+add_hook('CancellationRequest', 1, function (array $vars): void {
+    HookSupport::guard('hook:CancellationRequest', function () use ($vars): void {
+        $serviceId = (int) ($vars['relid'] ?? 0);
+        if (GatewayManager::get('admin_evt_admin_cancellation') !== '1') {
+            Logger::logDebug('info', 'hook:CancellationRequest', 'Admin event switched off, skipping', ['serviceid' => $serviceId]);
+            return;
+        }
+        $svc = $serviceId > 0 ? HookSupport::serviceContext($serviceId) : null;
+        if ($svc === null) {
+            Logger::logDebug('warning', 'hook:CancellationRequest', 'Service not found, skipping', ['serviceid' => $serviceId]);
+            return;
+        }
+        $userId = (int) ($vars['userid'] ?? 0) ?: $svc['userid'];
+        $c = Capsule::table('tblclients')->where('id', $userId)->first(['firstname', 'lastname']);
+        $name = $c ? trim(($c->firstname ?? '') . ' ' . ($c->lastname ?? '')) : '';
+        HookSupport::sendToAdmins('admin_cancellation', 'hook:CancellationRequest', [
+            '{fullname}'    => HookSupport::esc($name !== '' ? $name : 'Unknown'),
+            '{servicename}' => HookSupport::esc($svc['servicename']),
+            '{canceltype}'  => HookSupport::esc((string) ($vars['type'] ?? '')),
+        ]);
+    });
 });
 
 /**

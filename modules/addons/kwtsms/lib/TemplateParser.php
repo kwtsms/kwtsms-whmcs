@@ -104,7 +104,8 @@ class TemplateParser
      */
     public static function defaultTemplates(): array
     {
-        return [
+        // 2026-12-10 13:05 +03: the 1.1.0 events come from Events::defaultTemplates() (one catalog). Boss 3166, #1153.
+        return array_merge([
             'tpl_client_registration'    => 'Hi {firstname}, welcome to {companyname}! Your account has been created successfully.',
             'tpl_client_registration_ar' => 'مرحباً {firstname}، أهلاً بك في {companyname}! تم إنشاء حسابك بنجاح.',
             'tpl_invoice_paid'           =>
@@ -114,6 +115,6 @@ class TemplateParser
             'tpl_invoice_paid_ar'        =>
                 'تم دفع الفاتورة #{invoiceid} بمبلغ {invoiceamount}. شكراً، {companyname}.',
             'tpl_admin_new_order'        => 'New order #{orderid} placed by {fullname}. Login to review: {companyname}.',
-        ];
+        ], Events::defaultTemplates());
     }
 }

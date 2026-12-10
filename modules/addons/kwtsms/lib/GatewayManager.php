@@ -38,7 +38,8 @@ class GatewayManager
      * 2026-11-05 14:53 +03: moved here from kwtsms_config() so hooks can read it without the module file, #939.
      */
     // 2026-11-08 08:26 +03: 1.0.1 (WHMCS 9.1 token fix), whmcs-101-release
-    public const VERSION = '1.0.1';
+    // 2026-12-10 13:06 +03: 1.1.0: 13 new SMS events and kwtsms_upgrade(). Boss 3166, #1153.
+    public const VERSION = '1.1.0';
 
     /**
      * Product token passed as the kwtsms-php app_name (User-Agent): "kwtsms-whmcs/<VERSION>".
