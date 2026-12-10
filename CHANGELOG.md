@@ -14,6 +14,7 @@
 - The admin pages use theme colour variables instead of fixed colours, so a custom admin theme can restyle them. The look is unchanged.
 
 ### Fixed
+- Names with an apostrophe or ampersand (O'Brien, A & B) now appear as typed in the SMS, not as HTML codes.
 - The invoice paid SMS prints 3 decimals for 3-decimal currencies (KWD, BHD, OMR, JOD, IQD, LYD, TND): KD 12.500, not KD 12.50.
 - The default Arabic invoice paid SMS is shorter, so it fits in 1 SMS part for long names and amounts. Upgrading does not change a template you already saved.
 - Clients whose language is Arabic now get the Arabic SMS templates (welcome and invoice paid). An empty Arabic template falls back to the English one.

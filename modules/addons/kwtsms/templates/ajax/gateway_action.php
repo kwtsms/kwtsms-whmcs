@@ -11,6 +11,11 @@
 
 declare(strict_types=1);
 
+// 2026-12-10 14:47 +03: direct-access guard like kwtsms.php (Onyx #2313 LOW). Boss 3166, #1153
+if (!defined('WHMCS')) {
+    die('This file cannot be accessed directly');
+}
+
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\Logger;

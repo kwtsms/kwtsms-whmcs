@@ -73,7 +73,9 @@ class TemplateParser
             '{date}'        => date('Y-m-d'),
         ], $vars);
 
-        return str_replace(array_keys($placeholders), array_values($placeholders), $template);
+        // 2026-12-10 14:47 +03: strtr replaces in one pass, so a value such as a client named "{companyname}" is never
+        // expanded again (str_replace ran key by key). Onyx #2313 LOW, #1153.
+        return strtr($template, array_map('strval', $placeholders));
     }
 
     /**

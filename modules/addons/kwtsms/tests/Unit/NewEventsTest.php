@@ -189,6 +189,21 @@ class NewEventsTest extends TestCase
         $this->assertContains('admin_evt_admin_new_order', Events::adminGateKeys());
     }
 
+    // 2026-12-10 14:47 +03: Onyx #2313 LOWs: plain-text values and one-pass placeholder replace. #1153.
+    public function testPlaceholderValuesStayPlainText(): void
+    {
+        $this->assertSame("O'Brien & Sons <x>", \KwtSMS\WHMCS\HookSupport::esc("O'Brien & Sons <x>"));
+    }
+
+    public function testPlaceholderValueIsNotExpandedAgain(): void
+    {
+        \WHMCS\Database\Capsule::$rows['tbladdonmodules']['evt_client_registration'] = '1';
+        \WHMCS\Database\Capsule::$rows['tbladdonmodules']['tpl_client_registration'] = 'Hi {firstname} from {companyname}';
+        \WHMCS\Database\Capsule::$rows['tblconfiguration']['CompanyName'] = 'ACME';
+        $out = TemplateParser::parse('client_registration', ['{firstname}' => '{companyname}']);
+        $this->assertSame('Hi {companyname} from ACME', $out);
+    }
+
     public function testNoBannedCharactersInDefaults(): void
     {
         foreach (Events::defaultTemplates() as $key => $text) {

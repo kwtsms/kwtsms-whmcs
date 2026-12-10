@@ -38,10 +38,15 @@ class HookSupport
         }
     }
 
-    /** HTML-escape a placeholder value, like the original hooks. */
+    /**
+     * Placeholder value for SMS text.
+     * 2026-12-10 14:47 +03: no HTML escaping any more: an SMS is plain text, so O'Brien arrived as O&#039;Brien and
+     * the SMS got longer. HTML is stripped by the library before sending and every admin view escapes on display.
+     * Onyx #2313 LOW, Boss 3166, #1153.
+     */
     public static function esc(string $value): string
     {
-        return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        return $value;
     }
 
     /** Cut a free-text value (ticket subject) to $max characters. */
