@@ -11,6 +11,7 @@
 
 declare(strict_types=1);
 
+use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\Logger;
 
@@ -55,6 +56,8 @@ switch ($action) {
             'gateway_enabled', 'test_mode', 'debug_log_enabled',
             'default_country_code', 'admin_phones', 'admin_evt_admin_new_order',
         ];
+        // 2026-12-10 13:06 +03: admin gates of the 1.1.0 admin events (Integrations tab). Boss 3166, #1153.
+        $allowed = array_values(array_unique(array_merge($allowed, Events::adminGateKeys())));
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
                 GatewayManager::set($key, trim((string) $_POST[$key]));
@@ -78,7 +81,8 @@ switch ($action) {
 
     case 'save_templates':
         // Save event toggles + template content for Phase 1 events
-        $events = ['client_registration', 'invoice_paid', 'admin_new_order'];
+        // 2026-12-10 13:06 +03: all events in the catalog, not only the three Phase 1 ones. Boss 3166, #1153.
+        $events = Events::templateKeys();
         foreach ($events as $evt) {
             $toggleKey  = 'evt_' . $evt;
             $contentKey = 'tpl_' . $evt;

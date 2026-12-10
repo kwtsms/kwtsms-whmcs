@@ -110,4 +110,19 @@ $_ADDONLANG = [
     'no_covered_numbers' => 'No covered numbers.',
     'cleared'           => 'Log cleared.',
     'error_generic'     => 'An error occurred. Please try again.',
+
+    // 2026-12-10 13:09 +03: event names of the 1.1.0 SMS events (Templates and Integrations tabs). Boss 3166, #1153
+    'evt_invoice_created'      => 'Invoice Created',
+    'evt_invoice_reminder'     => 'Invoice Payment Reminder / Overdue',
+    'evt_order_confirmation'   => 'Order Confirmation',
+    'evt_service_active'       => 'Service Active',
+    'evt_service_suspended'    => 'Service Suspended',
+    'evt_service_unsuspended'  => 'Service Unsuspended',
+    'evt_service_terminated'   => 'Service Terminated',
+    'evt_ticket_reply'         => 'Ticket Reply',
+    'evt_domain_registered'    => 'Domain Registered',
+    'evt_domain_renewed'       => 'Domain Renewed',
+    'evt_admin_ticket_open'    => 'New Ticket (Admin Alert)',
+    'evt_admin_cancellation'   => 'Cancellation Request (Admin Alert)',
+    'evt_admin_invoice_paid'   => 'Invoice Paid (Admin Alert)',
 ];

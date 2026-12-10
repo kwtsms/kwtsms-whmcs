@@ -23,14 +23,19 @@
         </label>
     </div>
 
-    <!-- Phase 2 stubs (display only) -->
-    <div class="kwt-integration-item kwt-coming-soon">
+    <?php /* 2026-12-10 13:08 +03: live admin toggles for ticket open, invoice paid, cancellation (1.1.0); gates are admin_evt_<event>. Boss 3166, #1153 */ ?>
+    <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>New Support Ticket <span class="kwt-badge kwt-badge-phase2">Phase 2</span></h4>
-            <p>Alert when a client opens a new support ticket.</p>
+            <h4>New Support Ticket</h4>
+            <p>Alert when a client opens a new support ticket: number, department and client name (TicketOpen). The message text is never sent.</p>
         </div>
-        <label class="kwt-switch"><input type="checkbox" disabled><span class="kwt-slider"></span></label>
+        <label class="kwt-switch">
+            <input type="checkbox" class="kwt-admin-gate" data-key="admin_evt_admin_ticket_open" <?= ($admin_evt_gates['admin_evt_admin_ticket_open'] ?? '') === '1' ? 'checked' : '' ?>>
+            <span class="kwt-slider"></span>
+        </label>
     </div>
+
+    <!-- Phase 2 stubs (display only) -->
 
     <div class="kwt-integration-item kwt-coming-soon">
         <div class="kwt-integration-info">
@@ -40,20 +45,26 @@
         <label class="kwt-switch"><input type="checkbox" disabled><span class="kwt-slider"></span></label>
     </div>
 
-    <div class="kwt-integration-item kwt-coming-soon">
+    <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>Invoice Paid <span class="kwt-badge kwt-badge-phase2">Phase 2</span></h4>
-            <p>Alert when any client pays an invoice.</p>
+            <h4>Invoice Paid</h4>
+            <p>Alert when any client pays an invoice (InvoicePaid).</p>
         </div>
-        <label class="kwt-switch"><input type="checkbox" disabled><span class="kwt-slider"></span></label>
+        <label class="kwt-switch">
+            <input type="checkbox" class="kwt-admin-gate" data-key="admin_evt_admin_invoice_paid" <?= ($admin_evt_gates['admin_evt_admin_invoice_paid'] ?? '') === '1' ? 'checked' : '' ?>>
+            <span class="kwt-slider"></span>
+        </label>
     </div>
 
-    <div class="kwt-integration-item kwt-coming-soon">
+    <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>Cancellation Request <span class="kwt-badge kwt-badge-phase2">Phase 2</span></h4>
-            <p>Alert when a client submits a cancellation request.</p>
+            <h4>Cancellation Request</h4>
+            <p>Alert when a client submits a cancellation request: client, product and type (CancellationRequest).</p>
         </div>
-        <label class="kwt-switch"><input type="checkbox" disabled><span class="kwt-slider"></span></label>
+        <label class="kwt-switch">
+            <input type="checkbox" class="kwt-admin-gate" data-key="admin_evt_admin_cancellation" <?= ($admin_evt_gates['admin_evt_admin_cancellation'] ?? '') === '1' ? 'checked' : '' ?>>
+            <span class="kwt-slider"></span>
+        </label>
     </div>
 
     <div class="kwt-integration-item kwt-coming-soon">
@@ -70,26 +81,14 @@
     </div>
 </div>
 
-<!-- Client Notifications (Phase 2 preview) -->
+<?php /* 2026-12-10 13:08 +03: Phase 2 preview card replaced; client events are live in 1.1.0 and switched in the Templates tab. Boss 3166, #1153 */ ?>
 <div class="kwt-card">
-    <div class="kwt-card-title">Client Notifications <span class="kwt-badge kwt-badge-phase2" style="vertical-align:middle">Phase 2</span></div>
-    <p style="font-size:13px;color:var(--kwt-text-muted);margin:0 0 14px">Coming in the next version: per-event toggle for all client-facing SMS notifications.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">
-    <?php
-    $phase2ClientEvents = [
-        'Client Registration', 'Client Login', 'Invoice Created', 'Invoice Paid',
-        'Invoice Reminder', 'Invoice Overdue', 'Ticket Admin Reply', 'Ticket Status Change',
-        'Service Created', 'Service Suspended', 'Service Terminated', 'Service Unsuspended',
-        'Domain Registration', 'Domain Renewal', 'Domain Transfer', 'Cancellation Request', 'Birthday SMS',
-    ];
-    foreach ($phase2ClientEvents as $evtName):
-    ?>
-    <div style="padding:8px 12px;background:var(--kwt-surface-head);border-radius:4px;font-size:12px;color:var(--kwt-text-muted);display:flex;align-items:center;gap:8px">
-        <span style="width:8px;height:8px;background:var(--kwt-line-strong);border-radius:50%;display:inline-block"></span>
-        <?= htmlspecialchars($evtName) ?>
-    </div>
-    <?php endforeach; ?>
-    </div>
+    <div class="kwt-card-title">Client Notifications</div>
+    <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">
+        Client SMS events (invoice created, payment reminder, order confirmation, service, ticket reply, domain)
+        are switched on or off per event in the
+        <a href="<?= htmlspecialchars($modulelink) ?>&tab=templates" style="color:var(--kwt-primary)">Templates tab</a>.
+    </p>
 </div>
 
 </div>
@@ -112,6 +111,10 @@ window.kwtSaveIntegrations = async function() {
     fd.append('token', kwtToken);
     fd.append('action', 'save_settings');
     fd.append('admin_evt_admin_new_order', document.getElementById('kwt-admin-evt-order').checked ? '1' : '0');
+    // 2026-12-10 13:08 +03: the 1.1.0 admin gates. Boss 3166, #1153
+    document.querySelectorAll('.kwt-admin-gate').forEach(function(el) {
+        fd.append(el.dataset.key, el.checked ? '1' : '0');
+    });
     try {
         const r = await fetch(kwtAjax, {method: 'POST', body: fd});
         const d = await r.json();

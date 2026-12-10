@@ -1,25 +1,10 @@
 <?php
 declare(strict_types=1);
+use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 
-// Load current template settings for Phase 1 events
-$events = [
-    'client_registration' => [
-        'label'       => 'Client Registration',
-        'description' => 'Sent to a new client when their account is created in WHMCS.',
-        'placeholders'=> ['{firstname}', '{fullname}'],
-    ],
-    'invoice_paid' => [
-        'label'       => 'Invoice Paid',
-        'description' => 'Sent to a client when an invoice is marked as paid.',
-        'placeholders'=> ['{firstname}', '{fullname}', '{invoiceid}', '{invoiceamount}', '{invoiceduedate}'],
-    ],
-    'admin_new_order' => [
-        'label'       => 'New Order (Admin Alert)',
-        'description' => 'Sent to admin phones when a new order is placed via shopping cart.',
-        'placeholders'=> ['{orderid}', '{fullname}', '{firstname}'],
-    ],
-];
+// 2026-12-10 13:07 +03: event list comes from the Events catalog (3 original + 13 new in 1.1.0). Boss 3166, #1153.
+$events = Events::catalog();
 
 $tplData = [];
 foreach ($events as $key => $meta) {
@@ -34,8 +19,10 @@ foreach ($events as $key => $meta) {
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
+<?php /* 2026-12-10 13:07 +03: Phase 1 notice replaced: the tab now lists every event. Boss 3166, #1153 */ ?>
 <div class="kwt-alert kwt-alert-info">
-    <strong>Phase 1 Templates.</strong> These templates cover the three Phase 1 events. Additional event templates will be available in a future update.
+    Each event has its own switch. Client events go to the client's phone in the client's language (Arabic or English);
+    admin alerts go to the admin phones and are switched on in the Integrations tab as well.
 </div>
 
 <div class="kwt-card">
@@ -94,7 +81,17 @@ foreach ($events as $key => $meta) {
             <tr><td><code class="kwt-ph">{invoiceid}</code></td><td>Invoice number</td><td>Invoice Paid</td></tr>
             <tr><td><code class="kwt-ph">{invoiceamount}</code></td><td>Invoice total with currency symbol</td><td>Invoice Paid</td></tr>
             <tr><td><code class="kwt-ph">{invoiceduedate}</code></td><td>Invoice due date</td><td>Invoice Paid</td></tr>
-            <tr><td><code class="kwt-ph">{orderid}</code></td><td>Order ID</td><td>New Order (Admin)</td></tr>
+            <tr><td><code class="kwt-ph">{orderid}</code></td><td>Order ID</td><td>New Order (Admin), Order Confirmation</td></tr>
+            <?php /* 2026-12-10 13:07 +03: reference rows for the 1.1.0 placeholders. Boss 3166, #1153 */ ?>
+            <tr><td><code class="kwt-ph">{ordertotal}</code></td><td>Order total with currency symbol</td><td>Order Confirmation</td></tr>
+            <tr><td><code class="kwt-ph">{servicename}</code></td><td>Product name, plus the domain when the service has one</td><td>Service events, Cancellation (Admin)</td></tr>
+            <tr><td><code class="kwt-ph">{productname}</code></td><td>Product name</td><td>Service events</td></tr>
+            <tr><td><code class="kwt-ph">{servicedomain}</code></td><td>Service domain (may be empty)</td><td>Service events</td></tr>
+            <tr><td><code class="kwt-ph">{ticketid}</code></td><td>Ticket number the client sees</td><td>Ticket Reply, New Ticket (Admin)</td></tr>
+            <tr><td><code class="kwt-ph">{ticketsubject}</code></td><td>Ticket subject, cut to 40 characters</td><td>Ticket Reply</td></tr>
+            <tr><td><code class="kwt-ph">{department}</code></td><td>Support department name</td><td>New Ticket (Admin)</td></tr>
+            <tr><td><code class="kwt-ph">{domain}</code></td><td>Domain name</td><td>Domain Registered, Domain Renewed</td></tr>
+            <tr><td><code class="kwt-ph">{canceltype}</code></td><td>Immediate or End of Billing Period</td><td>Cancellation Request (Admin)</td></tr>
         </tbody>
     </table>
 </div>

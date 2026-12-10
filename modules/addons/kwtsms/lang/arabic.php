@@ -103,4 +103,19 @@ $_ADDONLANG = [
     'no_covered_numbers' => 'لا أرقام مشمولة بالتغطية.',
     'cleared'           => 'تم مسح السجل.',
     'error_generic'     => 'حدث خطأ. يرجى المحاولة مرة أخرى.',
+
+    // 2026-12-10 13:09 +03: event names of the 1.1.0 SMS events (Templates and Integrations tabs). Boss 3166, #1153
+    'evt_invoice_created'      => 'إنشاء فاتورة',
+    'evt_invoice_reminder'     => 'تذكير بسداد فاتورة أو تأخر السداد',
+    'evt_order_confirmation'   => 'تأكيد الطلب',
+    'evt_service_active'       => 'تفعيل الخدمة',
+    'evt_service_suspended'    => 'تعليق الخدمة',
+    'evt_service_unsuspended'  => 'إعادة تفعيل الخدمة',
+    'evt_service_terminated'   => 'إنهاء الخدمة',
+    'evt_ticket_reply'         => 'رد على التذكرة',
+    'evt_domain_registered'    => 'تسجيل نطاق',
+    'evt_domain_renewed'       => 'تجديد نطاق',
+    'evt_admin_ticket_open'    => 'تذكرة دعم جديدة (تنبيه الإدارة)',
+    'evt_admin_cancellation'   => 'طلب إلغاء (تنبيه الإدارة)',
+    'evt_admin_invoice_paid'   => 'دفع فاتورة (تنبيه الإدارة)',
 ];
