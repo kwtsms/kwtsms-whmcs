@@ -164,7 +164,8 @@ add_hook('InvoicePaid', 1, fn (array $vars) => HookSupport::guard('hook:InvoiceP
  */
 // 2026-12-10 14:47 +03: body inside HookSupport::guard like the 1.1.0 hooks:
 // a DB error never reaches the WHMCS flow (Onyx #2313 LOW, #1153)
-add_hook('AfterShoppingCartCheckout', 1, fn (array $vars) => HookSupport::guard('hook:AfterShoppingCartCheckout', function () use ($vars): void {
+// 2026-12-10 15:56 +03: label shortened to keep the line under 140 (CI phpcs). #1153
+add_hook('AfterShoppingCartCheckout', 1, fn (array $vars) => HookSupport::guard('hook:CartCheckout', function () use ($vars): void {
     $orderId = (int) ($vars['OrderID'] ?? 0);
     $userId  = (int) ($vars['UserID'] ?? 0);
     // 2026-11-08 08:43 +03: AfterShoppingCartCheckout passes no UserID; read the order's client so the alert names them (whmcs-e2e)
