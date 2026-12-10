@@ -43,6 +43,19 @@ if (!class_exists(Capsule::class)) {
                 {
                     return Capsule::$rows[$this->table][$this->setting] ?? null;
                 }
+
+                // 2026-12-10 13:10 +03: exists() and insert() for Events::upgrade() tests. Boss 3166, #1153.
+                public function exists(): bool
+                {
+                    return isset(Capsule::$rows[$this->table][$this->setting]);
+                }
+
+                /** @param array<string, string> $row module/setting/value */
+                public function insert(array $row): bool
+                {
+                    Capsule::$rows[$this->table][$row['setting']] = $row['value'];
+                    return true;
+                }
             };
         }
     }
