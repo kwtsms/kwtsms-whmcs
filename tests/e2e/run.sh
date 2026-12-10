@@ -134,8 +134,21 @@ if [ -n "$UPGRADE_FROM" ]; then
   E2E_EXPECT_VERSION=$(sed -nE "s/.*const VERSION = '([^']+)'.*/\1/p" "$WORK/module/lib/GatewayManager.php") \
     python3 "$HERE/admin.py" upgrade "$WORK/admin.pass" "$ENV_FILE"
   python3 "$HERE/admin.py" snapshot "$WORK/admin.pass" "$ENV_FILE" > "$WORK/settings.after"
-  if diff -q "$WORK/settings.before" "$WORK/settings.after" >/dev/null; then echo "PASS upgrade: settings unchanged"
-  else echo "FAIL upgrade: settings changed"; diff "$WORK/settings.before" "$WORK/settings.after" | sed 's/[0-9]\{8,\}/<number>/g'; exit 1; fi
+  # 2026-12-10 13:32 +03: compare by key, not by text: every setting that existed must keep its value; new
+  # settings may appear but every new client toggle (evt_*) and admin gate (admin_evt_*) must be "0", so an
+  # upgraded live site sends nothing new until an admin switches it on. The old text diff failed on the JSON comma
+  # of a now not-last key. Boss 3166, #1153.
+  if python3 - "$WORK/settings.before" "$WORK/settings.after" <<'PYEOF'
+import json, sys
+b, a = (json.load(open(p)) for p in sys.argv[1:3])
+changed = sorted(k for k in b if a.get(k) != b[k])
+new = sorted(set(a) - set(b))
+on = [k for k in new if (k.startswith("admin_evt_") or (k.startswith("evt_") and not k.startswith("evt_admin_"))) and a[k] != "0"]
+print("existing settings changed: %s; new settings: %d; new switched on: %s" % (changed or "none", len(new), on or "none"))
+sys.exit(1 if changed or on else 0)
+PYEOF
+  then echo "PASS upgrade: existing settings unchanged, new events off"
+  else echo "FAIL upgrade: settings changed"; exit 1; fi
 fi
 
 step "events"
