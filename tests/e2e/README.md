@@ -43,8 +43,9 @@ If the admin area redirects to `licenseerror.php?status=Invalid`:
 | No phone | a client without a phone is skipped |
 | Gateway off | no SMS at all |
 | Admin test SMS | the Send Test SMS button |
+| 1.1.0 events (`events_new`, 2026-12-10, Boss 3166, #1153) | all new events switched on, then one case each: invoice created (localAPI `CreateInvoice`), payment reminder (`run_hook`, not the cron), order confirmation (cart), service active/suspended/unsuspended/terminated (localAPI `Module*`, `run_hook` fallback when the product has no server module), ticket open + staff reply (localAPI), domain registered/renewed (`run_hook`, no registrar), cancellation (localAPI `AddCancelRequest`), invoice paid client + admin rows, Arabic client, event off. Checks event key, recipient type, test number, placeholder values, no `{` left; 17 sends |
 | Upgrade (`--upgrade-from`) | the published release is configured, replaced by this checkout, settings unchanged |
 
 The module is built the way the release workflow builds it. Every send is in test mode, and the test build refuses any
-recipient other than `KWTSMS_TEST_NUMBER`. Each run sends about 5 test messages; they hold credits until deleted from
+recipient other than `KWTSMS_TEST_NUMBER`. Each run sends about 22 test messages (5 in the first cases, 17 in the 1.1.0 events); they hold credits until deleted from
 the kwtSMS Sending Queue. Requires Docker, Python 3, Composer and port 8080 free. Exit code 0 means every case passed. It tests the committed code (`git archive HEAD`), not uncommitted changes.

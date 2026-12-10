@@ -12,6 +12,7 @@ USAGE:     python3 admin.py setup|setup_old|snapshot|upgrade|events <admin_pass_
 DEPENDS:   Python 3 standard library; the stack from compose.yml on http://localhost:8080.
 CHANGELOG:
   2026-11-08 08:40 +03  M Alhassoun  whmcs-e2e  first version
+  2026-12-10 13:27 +03  M Alhassoun  Boss 3166, #1153  events_new(): cases for the 13 events of 1.1.0, run right after events()
 """
 import html as H
 import http.cookiejar
@@ -262,11 +263,161 @@ def events(pw_file, e):
     rows = rows_since(base)
     check('admin test SMS', r.get('success') and len(rows) == 1 and rows[0]['result'] == 'OK', 'rows %d' % len(rows))
 
+    # 2026-12-10 13:26 +03: client, browser and shop of the flow above, for the 1.1.0 cases. Boss 3166, #1153.
+    STATE.update(c=c, cl=cl, pid=int(pid))
+    events_new(pw_file, e)
+    finish()
+
+
+def finish():
+    """Summary line and exit code (moved out of events() on 2026-12-10 13:26 +03 so events_new runs before it; same text)."""
     sent = sum(1 for r in rows_since(0) if r['result'] == 'OK')
     failed = [n for n, ok in RESULTS if not ok]
     print('%d/%d cases passed; %d test=1 messages sent (each holds credits until deleted from the Sending Queue)'
           % (len(RESULTS) - len(failed), len(RESULTS), sent))
     sys.exit(1 if failed else 0)
+
+
+STATE = {}
+ARABIC = re.compile('[؀-ۿ]')
+NEW_SENDS = 17  # expected test=1 sends of events_new, see the table in its docstring
+
+
+def events_new(pw_file, e):
+    """
+    2026-12-10 13:26 +03: cases for the 13 SMS events added in 1.1.0 (Boss 3166, #1153). Each case triggers a real WHMCS
+    flow through events.php (localAPI where WHMCS fires the hook there, run_hook() where it cannot: no cron, no registrar,
+    no server module), then reads the new log rows and checks the event key, recipient type, test number, the key
+    placeholder values and that no '{' is left. Every send is test=1 (test_mode is checked, and the test build refuses
+    anything else). Expected sends:
+      invoice_created 1, invoice_reminder 1, checkout 3 (order_confirmation, admin_new_order, invoice_created),
+      service_active/suspended/unsuspended/terminated 4, admin_ticket_open + ticket_reply 2, domain_registered +
+      domain_renewed 2, admin_cancellation 1, invoice_paid + admin_invoice_paid 2, Arabic invoice_created 1, OFF case 0
+      = 17.
+    """
+    num = e['KWTSMS_TEST_NUMBER']
+    cl, c, pid = STATE.get('cl'), STATE.get('c'), STATE.get('pid')
+    if not cl or not c:
+        raise SystemExit('events_new needs the client and browser of events()')
+    cid = str(cl['id'])
+    start = srv('prepare')['maxlog']
+
+    def fresh():
+        return srv('prepare')['maxlog']
+
+    def of(rows, event):
+        return [r for r in rows if r['event'] == event]
+
+    def good(r, rtype, *needles):
+        return (r['result'] == 'OK' and r['recipient_type'] == rtype and r['phone'] == num and '{' not in r['message']
+                and all(str(n) in r['message'] for n in needles))
+
+    def one(name, base, event, rtype, needles, detail=''):
+        """Exactly one new row of this event, right recipient type, test number, needles present, no '{'."""
+        rows = of(rows_since(base), event)
+        ok = len(rows) == 1 and good(rows[0], rtype, *needles)
+        check(name, ok, '%s rows %d%s' % (detail, len(rows), '' if ok or not rows else ', message %r' % rows[0]['message'][:90]))
+        return rows
+
+    # Switch ON every new client event and the three admin gates; admin phone = the test number.
+    r = srv('enable_new', num)
+    s = srv('settings')
+    want = ['evt_' + k for k in r['client_events']] + ['admin_evt_admin_ticket_open', 'admin_evt_admin_cancellation',
+                                                       'admin_evt_admin_invoice_paid']
+    check('1.1.0 events switched on, admin phone is the test number, test mode on',
+          all(s.get(k) == '1' for k in want) and s.get('admin_phones', '').strip() == num and s.get('test_mode') == '1',
+          '%d settings checked' % len(want))
+
+    # 1. invoice_created: localAPI CreateInvoice (Unpaid, 10.00)
+    base = fresh()
+    inv = srv('createinvoice', cid)
+    one('invoice_created SMS (CreateInvoice)', base, 'invoice_created', 'customer', ['#%s' % inv['invoiceid'], '10.00'],
+        'invoice %s %s,' % (inv.get('invoiceid'), inv.get('result')))
+
+    # 2. invoice_reminder: run_hook('InvoicePaymentReminder'), the hook the cron fires; not the cron itself
+    base = fresh()
+    srv('reminder', str(inv['invoiceid']))
+    one('invoice_reminder SMS (run_hook InvoicePaymentReminder)', base, 'invoice_reminder', 'customer',
+        ['#%s' % inv['invoiceid'], '10.00'])
+
+    # 3. order_confirmation: a second checkout of the same client, now that the new events are on (an upgraded site had
+    #    them off during events()); the admin alert and the client row must both appear.
+    base = fresh()
+    checkout(c, pid)
+    o = srv('lastorder', cid)
+    num_shown = (o.get('ordernum') or str(o.get('id', '')))
+    rows = rows_since(base)
+    one('order_confirmation SMS (client row of the checkout)', base, 'order_confirmation', 'customer', [num_shown],
+        'order %s,' % o.get('id'))
+    one('admin_new_order alert still sent next to it', base, 'admin_new_order', 'admin', [], 'rows %d,' % len(rows))
+
+    # 4-7. service events on the newest hosting service. Module commands need a server module; the product has none, so
+    #      events.php tries localAPI ModuleX first and falls back to run_hook('AfterModuleX') when WHMCS does not fire
+    #      the hook; the "via" is in the detail. service_terminated is off by default and was switched on above.
+    svc = srv('service', cid)
+    needles = [svc.get('product'), svc.get('domain')]
+    for cmd, event in (('create', 'service_active'), ('suspend', 'service_suspended'),
+                       ('unsuspend', 'service_unsuspended'), ('terminate', 'service_terminated')):
+        if cmd == 'terminate':
+            # 12 runs before the terminate: a terminated service may be refused by AddCancelRequest.
+            base = fresh()
+            cx = srv('cancel', str(svc['id']))
+            one('admin_cancellation SMS (localAPI AddCancelRequest)', base, 'admin_cancellation', 'admin',
+                [svc.get('product'), 'End of Billing Period', 'E2E'], 'cancel %s %s,' % (cx.get('result'), cx.get('message', '')[:50]))
+        base = fresh()
+        m = srv('modulecmd', cmd, str(svc['id']))
+        one('%s SMS (Module%s)' % (event, cmd.capitalize()), base, event, 'customer', needles, 'via %s,' % m.get('via'))
+
+    # 8 + 11. ticket: OpenTicket (admin alert), then a staff reply (client SMS)
+    dept = srv('department')
+    base = fresh()
+    t = srv('openticket', cid, str(dept['id']))
+    one('admin_ticket_open SMS (localAPI OpenTicket)', base, 'admin_ticket_open', 'admin', [t.get('tid'), dept['name'], 'E2E'],
+        'ticket %s %s,' % (t.get('tid'), t.get('result')))
+    base = fresh()
+    rp = srv('ticketreply', str(t.get('id')), 'e2eadmin')
+    one('ticket_reply SMS (localAPI AddTicketReply as staff)', base, 'ticket_reply', 'customer', [t.get('tid')],
+        'reply %s %s,' % (rp.get('result'), rp.get('message', '')[:50]))
+
+    # 9 + 10. domains: a tbldomains row, then the registrar-success hooks via run_hook (no registrar in the test shop)
+    d = srv('adddomain', cid)
+    base = fresh()
+    srv('domainhook', 'registered', str(d['id']))
+    one('domain_registered SMS (run_hook AfterRegistrarRegistration)', base, 'domain_registered', 'customer', [d['domain']])
+    base = fresh()
+    srv('domainhook', 'renewed', str(d['id']))
+    one('domain_renewed SMS (run_hook AfterRegistrarRenewal)', base, 'domain_renewed', 'customer', [d['domain']])
+
+    # 13. pay the case-1 invoice: client invoice_paid unchanged in form (amount) plus the admin row
+    base = fresh()
+    paid = srv('pay', str(inv['invoiceid']))
+    one('invoice_paid client SMS still sent, with the amount', base, 'invoice_paid', 'customer', ['10.00'],
+        'invoice %s,' % paid.get('status'))
+    one('admin_invoice_paid SMS (InvoicePaid, admin hook)', base, 'admin_invoice_paid', 'admin',
+        ['#%s' % inv['invoiceid'], '10.00', 'E2E'])
+
+    # Arabic: the client's language is arabic, so invoice_created uses the Arabic template
+    prev = srv('setlang', cid, 'arabic')['previous']
+    base = fresh()
+    ia = srv('createinvoice', cid)
+    rows = of(rows_since(base), 'invoice_created')
+    check('invoice_created in Arabic for an Arabic client', len(rows) == 1 and good(rows[0], 'customer', '#%s' % ia['invoiceid'])
+          and bool(ARABIC.search(rows[0]['message'])), 'rows %d' % len(rows))
+    srv('setlang', cid, prev)
+
+    # OFF: evt_invoice_created = 0, a new invoice sends nothing
+    srv('setting', 'evt_invoice_created', '0')
+    base = fresh()
+    srv('createinvoice', cid)
+    rows = rows_since(base)
+    check('invoice_created off sends nothing', len(rows) == 0, 'rows %d' % len(rows))
+    srv('setting', 'evt_invoice_created', '1')
+
+    allnew = rows_since(start)
+    check('every new-event row went to the test number only', all(r['phone'] == num for r in allnew), 'rows %d' % len(allnew))
+    print('events_new: expected %d test=1 sends, got %d' % (NEW_SENDS, len([r for r in allnew if r['result'] == 'OK'])))
+    check('events_new sent exactly the expected number of test=1 messages',
+          len([r for r in allnew if r['result'] == 'OK']) == NEW_SENDS, 'expected %d' % NEW_SENDS)
 
 
 def setup_old(pw_file, e):
