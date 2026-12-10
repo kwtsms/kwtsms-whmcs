@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Added
+- New client SMS events, each with an English and an Arabic template and its own switch in the Templates tab: invoice created, invoice payment reminder or overdue, order confirmation, service active, service suspended, service unsuspended, service terminated, ticket reply, domain registered, domain renewed.
+- New admin SMS alerts, switched on in the Integrations tab: new support ticket, cancellation request, invoice paid. Ticket alerts never include the message text.
+- Upgrading from an earlier version keeps every new event switched off and keeps the templates you saved. Switch on the events you want in the Templates and Integrations tabs. A new install has the client events on (service terminated is off) and the admin alerts off.
+
 ### Changed
 - Arabic: Sender ID wording matches the kwtSMS portal.
 - The admin pages use theme colour variables instead of fixed colours, so a custom admin theme can restyle them. The look is unchanged.
