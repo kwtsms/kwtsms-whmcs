@@ -7,10 +7,10 @@
     "description": {
         "name": "kwtSMS SMS Notifications",
         "tagline": "Automated SMS notifications for WHMCS through kwtSMS",
-        "long": "Send automated SMS notifications to your WHMCS clients and admins through the kwtSMS gateway. Supports invoice paid, client registration, new order alerts, Arabic messages, test mode, full SMS logs, and gateway management.",
+        "long": "Send automated SMS notifications to your WHMCS clients and admins through the kwtSMS gateway: invoices, orders, services, tickets and domains, in English and Arabic, with test mode, full SMS logs and gateway management.",
         "features": [
-            "Automated SMS on invoice paid and new registration",
-            "Admin SMS alerts on new orders",
+            "Client SMS on registration, invoices, orders, services, tickets and domains",
+            "Admin SMS alerts on new orders, new tickets, cancellations and paid invoices",
             "Gateway login, balance tracking, sender ID selection",
             "Test SMS with inline feedback",
             "Full SMS logs, security logs, debug logs",
@@ -23,7 +23,7 @@
     },
     "support": {
         "homepage": "https://www.kwtsms.com",
-        "learn_more": "https://www.kwtsms.com/integrations.html",
+        "learn_more": "https://www.kwtsms.com/integrations/whmcs.html",
         "support_url": "https://www.kwtsms.com/support.html",
         "email": "support@kwtsms.com",
         "docs_url": "https://www.kwtsms.com/api-documentation.html"

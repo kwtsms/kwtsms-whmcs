@@ -21,9 +21,10 @@ free API testing and credits that do not expire.
 ## Features
 
 **Notifications**
-- SMS to clients on invoice paid and on new registration.
-- SMS to admins on new orders.
-- English and Arabic templates with placeholders.
+- SMS to clients on: new registration, invoice created, payment reminder, invoice paid, order confirmation, service active,
+  suspended, unsuspended and terminated, ticket reply, domain registered and domain renewed.
+- SMS alerts to admins on: new order, new support ticket, cancellation request, invoice paid.
+- Each event has its own switch and an English and an Arabic template with placeholders; Arabic clients get the Arabic text.
 
 **Admin**
 - Gateway management: login, balance, Sender ID choice, coverage sync.
