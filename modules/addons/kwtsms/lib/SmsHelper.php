@@ -105,7 +105,7 @@ class SmsHelper
             // Cache is stale: fetch fresh balance from API
             $username = GatewayManager::get('api_username');
             $password = GatewayManager::get('api_password');
-            // 2026-11-05 14:53 +03: app token for the User-Agent, #939
+            // app token for the User-Agent
             $tempClient = new KwtSMS($username, $password, 'KWT-SMS', false, '', GatewayManager::appName());
             $freshBalance = $tempClient->balance();
             if ($freshBalance !== null) {
@@ -127,7 +127,7 @@ class SmsHelper
         $testMode = GatewayManager::get('test_mode') === '1';
 
         // Disable library file logging -- we use our DB Logger
-        // 2026-11-05 14:53 +03: app token for the User-Agent, #939
+        // app token for the User-Agent
         $client = new KwtSMS($username, $password, $senderId, $testMode, '', GatewayManager::appName());
 
         // Step 7: client->send() -- library handles: local validation, deduplicate, clean_message, bulk (>200), ERR013 backoff

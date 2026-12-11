@@ -1,5 +1,5 @@
 <?php
-// 2026-12-06 10:45 +03: Sender ID AR term (اسم المرسل), kwtsms-terms
+// Sender ID AR term (اسم المرسل)
 /**
  * kwtSMS WHMCS Module: Language: Arabic
  *
@@ -104,7 +104,7 @@ $_ADDONLANG = [
     'cleared'           => 'تم مسح السجل.',
     'error_generic'     => 'حدث خطأ. يرجى المحاولة مرة أخرى.',
 
-    // 2026-12-10 13:09 +03: event names of the 1.1.0 SMS events (Templates and Integrations tabs). Boss 3166, #1153
+    // event names of the 1.1.0 SMS events (Templates and Integrations tabs)
     'evt_invoice_created'      => 'إنشاء فاتورة',
     'evt_invoice_reminder'     => 'تذكير بسداد فاتورة أو تأخر السداد',
     'evt_order_confirmation'   => 'تأكيد الطلب',

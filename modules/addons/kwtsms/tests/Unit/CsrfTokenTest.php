@@ -2,8 +2,6 @@
 
 /*
  * FILE:      tests/Unit/CsrfTokenTest.php
- * CREATED:   2026-11-08 08:22 +03
- * TASK:      whmcs-91-compat
  * AUTHOR:    M Alhassoun
  * WHAT:      Tests kwtsms_csrf_token(): WHMCS generate_token() first, $_SESSION['token'] as the fallback.
  * WHY:       WHMCS 9.1 no longer keeps $_SESSION['token'], so the admin AJAX calls failed with "Invalid token".

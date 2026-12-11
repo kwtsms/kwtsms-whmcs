@@ -66,8 +66,8 @@ class ModuleConfigTest extends TestCase
     }
 
     /**
-     * 2026-11-05 14:53 +03: the User-Agent app token is kwtsms-whmcs/<module version>, and the
-     * kwtsms-php client sends it when the installed library supports app_name, #939.
+     * the User-Agent app token is kwtsms-whmcs/<module version>, and the
+     * kwtsms-php client sends it when the installed library supports app_name.
      */
     public function testAppNameTokenUsesModuleVersion(): void
     {

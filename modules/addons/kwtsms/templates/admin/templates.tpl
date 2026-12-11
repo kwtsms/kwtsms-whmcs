@@ -3,7 +3,7 @@ declare(strict_types=1);
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 
-// 2026-12-10 13:07 +03: event list comes from the Events catalog (3 original + 13 new in 1.1.0). Boss 3166, #1153.
+// event list comes from the Events catalog (3 original + 13 new in 1.1.0).
 $events = Events::catalog();
 
 $tplData = [];
@@ -15,11 +15,11 @@ foreach ($events as $key => $meta) {
 }
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
-<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
+<?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
-<?php /* 2026-12-10 13:07 +03: Phase 1 notice replaced: the tab now lists every event. Boss 3166, #1153 */ ?>
+<?php /* Phase 1 notice replaced: the tab now lists every event */ ?>
 <div class="kwt-alert kwt-alert-info">
     Each event has its own switch. Client events go to the client's phone in the client's language (Arabic or English);
     admin alerts go to the admin phones and are switched on in the Integrations tab as well.
@@ -82,7 +82,7 @@ foreach ($events as $key => $meta) {
             <tr><td><code class="kwt-ph">{invoiceamount}</code></td><td>Invoice total with currency symbol</td><td>Invoice Paid</td></tr>
             <tr><td><code class="kwt-ph">{invoiceduedate}</code></td><td>Invoice due date</td><td>Invoice Paid</td></tr>
             <tr><td><code class="kwt-ph">{orderid}</code></td><td>Order ID</td><td>New Order (Admin), Order Confirmation</td></tr>
-            <?php /* 2026-12-10 13:07 +03: reference rows for the 1.1.0 placeholders. Boss 3166, #1153 */ ?>
+            <?php /* reference rows for the 1.1.0 placeholders */ ?>
             <tr><td><code class="kwt-ph">{ordertotal}</code></td><td>Order total with currency symbol</td><td>Order Confirmation</td></tr>
             <tr><td><code class="kwt-ph">{servicename}</code></td><td>Product name, plus the domain when the service has one</td><td>Service events, Cancellation (Admin)</td></tr>
             <tr><td><code class="kwt-ph">{productname}</code></td><td>Product name</td><td>Service events</td></tr>

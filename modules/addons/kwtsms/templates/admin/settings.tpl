@@ -9,7 +9,7 @@ if ($senderids_cache !== '') {
 }
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
-<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
+<?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
@@ -112,7 +112,7 @@ if ($senderids_cache !== '') {
         </label>
         <div class="kwt-toggle-info">
             <h4>Test Mode</h4>
-            <?php /* 2026-10-22 15:38 +03: test mode holds credits until the queued test is deleted; old text said no credits were consumed. */ ?>
+            <?php /* test mode holds credits until the queued test is deleted; old text said no credits were consumed. */ ?>
             <p>Messages are queued but not delivered. Credits are held until you delete them from the Sending Queue. Disable before going live.</p>
         </div>
     </div>
@@ -129,7 +129,7 @@ if ($senderids_cache !== '') {
 
     <div class="kwt-form-group">
         <label for="kwt-admin-phones">Admin Phone Numbers</label>
-        <?php /* 2026-11-05 11:20 +03: phone placeholders and examples in this file now use 965XXXXXXXX instead of a sample mobile number (sample numbers belong to real people), int-testnumber */ ?>
+        <?php /* phone placeholders and examples in this file now use 965XXXXXXXX instead of a sample mobile number (sample numbers belong to real people), int-testnumber */ ?>
         <textarea id="kwt-admin-phones" rows="4" placeholder="One phone number per line&#10;e.g. 965XXXXXXXX"><?= htmlspecialchars($admin_phones ?? '') ?></textarea>
         <div class="kwt-notice">One number per line, international format (e.g. 965XXXXXXXX). These receive admin alert SMS.</div>
     </div>

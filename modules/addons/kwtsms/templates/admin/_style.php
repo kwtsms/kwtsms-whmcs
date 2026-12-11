@@ -1,7 +1,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* 2026-12-06 08:12 +03: every colour is a --kwt-* token; light values equal the old literals. WHMCS (Blend, Iris, Twenty-One, Nexus) has no dark mode of its own, so there is deliberately no dark block here, #2225 */
+/* every colour is a --kwt-* token; light values equal the old literals. WHMCS (Blend, Iris, Twenty-One, Nexus) has no dark mode of its own, so there is deliberately no dark block here */
 :root{--kwt-primary:#FFA200;--kwt-primary-hover:#e69100;--kwt-primary-deep:#e08000;--kwt-primary-disabled:#ffd580;--kwt-primary-wash:#fff3e0;--kwt-primary-wash-line:#ffe0b2;
 --kwt-info-bg:#fff8e1;--kwt-info-text:#7a5c00;--kwt-ok:#27ae60;--kwt-ok-bg:#d4edda;--kwt-ok-text:#155724;
 --kwt-danger:#e74c3c;--kwt-danger-hover:#c0392b;--kwt-danger-bg:#f8d7da;--kwt-danger-text:#721c24;--kwt-warn:#f39c12;--kwt-accent:#79CCF2;

@@ -13,7 +13,7 @@
  *   AfterShoppingCartCheckout -- SMS to admin(s) on new order
  *   DailyCronJob            -- daily balance/senderid/coverage sync
  *
- * 1.1.0 hooks (2026-12-10 13:08 +03, Boss 3166, #1153): InvoiceCreated, InvoicePaymentReminder, InvoicePaid (admin,
+ * 1.1.0 hooks: InvoiceCreated, InvoicePaymentReminder, InvoicePaid (admin,
  *   priority 2), AfterShoppingCartCheckout (client, priority 2), AfterModuleCreate/Suspend/Unsuspend/Terminate,
  *   TicketAdminReply, AfterRegistrarRegistration/Renewal, TicketOpen (admin), CancellationRequest (admin).
  *
@@ -38,7 +38,7 @@ use KwtSMS\WHMCS\SmsHelper;
 use KwtSMS\WHMCS\TemplateParser;
 use KwtSMS\WHMCS\CronHelper;
 use KwtSMS\WHMCS\GatewayManager;
-use KwtSMS\WHMCS\HookSupport; // 2026-12-10 13:08 +03: helpers of the 1.1.0 hooks. Boss 3166, #1153
+use KwtSMS\WHMCS\HookSupport; // helpers of the 1.1.0 hooks
 use KwtSMS\WHMCS\Logger;
 
 /**
@@ -48,8 +48,8 @@ use KwtSMS\WHMCS\Logger;
  * Available $vars keys: userid, firstname, lastname, email, phonenumber,
  *   companyname, address1, city, state, postcode, country, currency, language
  */
-// 2026-12-10 14:47 +03: body inside HookSupport::guard like the 1.1.0 hooks:
-// a DB error never reaches the WHMCS flow (Onyx #2313 LOW, #1153)
+// body inside HookSupport::guard like the 1.1.0 hooks:
+// a DB error never reaches the WHMCS flow
 add_hook('ClientAdd', 1, fn (array $vars) => HookSupport::guard('hook:ClientAdd', function () use ($vars): void {
     $clientId = (int) ($vars['userid'] ?? 0);
     $phone = trim($vars['phonenumber'] ?? '');
@@ -60,14 +60,14 @@ add_hook('ClientAdd', 1, fn (array $vars) => HookSupport::guard('hook:ClientAdd'
     }
 
     $placeholders = [
-        // 2026-12-10 14:47 +03: SMS is plain text, no HTML escape (Onyx #2313 LOW, #1153)
+        // SMS is plain text, no HTML escape
         '{firstname}' => (string) ($vars['firstname'] ?? ''),
         '{fullname}'  => (string) (trim(($vars['firstname'] ?? '') . ' ' . ($vars['lastname'] ?? ''))),
     ];
 
-    // 2026-12-02 07:51 +03: send the Arabic template to a client whose language is Arabic. Task #1954.
-    // 2026-12-03 20:43 +03: ClientAdd from the client-area sign-up carries no language in $vars (e2e: client saved
-    // 'arabic', SMS went out in English); read the saved client row when $vars has none. Task #1954.
+    // send the Arabic template to a client whose language is Arabic.
+    // ClientAdd from the client-area sign-up carries no language in $vars (e2e: client saved
+    // 'arabic', SMS went out in English); read the saved client row when $vars has none.
     $clientLang = (string) ($vars['language'] ?? '');
     if ($clientLang === '' && $clientId > 0) {
         $clientLang = (string) (Capsule::table('tblclients')->where('id', $clientId)->value('language') ?? '');
@@ -89,8 +89,8 @@ add_hook('ClientAdd', 1, fn (array $vars) => HookSupport::guard('hook:ClientAdd'
  * Available $vars keys: invoiceid, userid
  * Must query tblclients and tblinvoices for phone/amount details.
  */
-// 2026-12-10 14:47 +03: body inside HookSupport::guard like the 1.1.0 hooks:
-// a DB error never reaches the WHMCS flow (Onyx #2313 LOW, #1153)
+// body inside HookSupport::guard like the 1.1.0 hooks:
+// a DB error never reaches the WHMCS flow
 add_hook('InvoicePaid', 1, fn (array $vars) => HookSupport::guard('hook:InvoicePaid', function () use ($vars): void {
     $invoiceId = (int) ($vars['invoiceid'] ?? 0);
 
@@ -100,9 +100,9 @@ add_hook('InvoicePaid', 1, fn (array $vars) => HookSupport::guard('hook:InvoiceP
 
     $invoice = Capsule::table('tblinvoices')
         ->where('id', $invoiceId)
-        // 2026-11-08 08:43 +03: tblinvoices has no currency column; the old 'currencysymbol' select threw and no SMS was sent (whmcs-e2e)
-        // 2026-12-06 12:26 +03: invoicenum added: WHMCS shows invoicenum as the invoice number when it is set
-        // (sequential numbering, imported invoices); the SMS must quote the number the client sees. Task #1153.
+        // tblinvoices has no currency column; the old 'currencysymbol' select threw and no SMS was sent
+        // invoicenum added: WHMCS shows invoicenum as the invoice number when it is set
+        // (sequential numbering, imported invoices); the SMS must quote the number the client sees.
         ->first(['userid', 'total', 'duedate', 'invoicenum']);
 
     if ($invoice === null) {
@@ -114,7 +114,7 @@ add_hook('InvoicePaid', 1, fn (array $vars) => HookSupport::guard('hook:InvoiceP
 
     $client = Capsule::table('tblclients')
         ->where('id', $clientId)
-        // 2026-12-02 07:51 +03: language added for the Arabic template. Task #1954.
+        // language added for the Arabic template.
         ->first(['firstname', 'lastname', 'phonenumber', 'currency', 'language']);
 
     if ($client === null || empty($client->phonenumber)) {
@@ -122,28 +122,28 @@ add_hook('InvoicePaid', 1, fn (array $vars) => HookSupport::guard('hook:InvoiceP
         return;
     }
 
-    // 2026-11-08 08:43 +03: currency prefix/suffix from the client's currency (whmcs-e2e)
-    // 2026-12-07 18:03 +03: code added; 3-decimal currencies (KWD, BHD, OMR, JOD, IQD, LYD, TND) print 3 decimals,
-    // so KD 12.500 never reads 12.50 (manager template-qa c29392). Task #1153.
+    // currency prefix/suffix from the client's currency
+    // code added; 3-decimal currencies (KWD, BHD, OMR, JOD, IQD, LYD, TND) print 3 decimals,
+    // so KD 12.500 never reads 12.50.
     $currency = Capsule::table('tblcurrencies')->where('id', (int) ($client->currency ?? 0))
         ->first(['code', 'prefix', 'suffix']);
     $threeDecimals = ['KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'LYD', 'TND'];
     $decimals = in_array(strtoupper((string) ($currency->code ?? '')), $threeDecimals, true) ? 3 : 2;
     $amount = trim(($currency->prefix ?? '') . number_format((float) $invoice->total, $decimals)
         . ($currency->suffix ?? ''));
-    // 2026-12-06 12:26 +03: the number the client sees (invoicenum when set). Task #1153.
+    // the number the client sees (invoicenum when set).
     $invoiceNum = trim((string) ($invoice->invoicenum ?? ''));
     $placeholders = [
-        // 2026-12-10 14:47 +03: SMS is plain text, no HTML escape (Onyx #2313 LOW, #1153)
+        // SMS is plain text, no HTML escape
         '{firstname}'      => (string) ($client->firstname ?? ''),
         '{fullname}'       => (string) (trim(($client->firstname ?? '') . ' ' . ($client->lastname ?? ''))),
-        // 2026-12-06 12:26 +03: invoicenum when set, else the id (same rule as the WHMCS client area). Task #1153.
+        // invoicenum when set, else the id (same rule as the WHMCS client area).
         '{invoiceid}'      => $invoiceNum !== '' ? $invoiceNum : (string) $invoiceId,
         '{invoiceamount}'  => $amount,
         '{invoiceduedate}' => $invoice->duedate ?? '',
     ];
 
-    // 2026-12-02 07:51 +03: Arabic template for an Arabic client. Task #1954.
+    // Arabic template for an Arabic client.
     $lang = TemplateParser::languageFor($client->language ?? '');
     $message = TemplateParser::parse('invoice_paid', $placeholders, $lang);
     if ($message === null) {
@@ -162,13 +162,13 @@ add_hook('InvoicePaid', 1, fn (array $vars) => HookSupport::guard('hook:InvoiceP
  * Admin phones are newline-separated in tbladdonmodules: admin_phones
  * Admin event must be enabled: admin_evt_admin_new_order = 1
  */
-// 2026-12-10 14:47 +03: body inside HookSupport::guard like the 1.1.0 hooks:
-// a DB error never reaches the WHMCS flow (Onyx #2313 LOW, #1153)
-// 2026-12-10 15:56 +03: label shortened to keep the line under 140 (CI phpcs). #1153
+// body inside HookSupport::guard like the 1.1.0 hooks:
+// a DB error never reaches the WHMCS flow
+// label shortened to keep the line under 140 (CI phpcs)
 add_hook('AfterShoppingCartCheckout', 1, fn (array $vars) => HookSupport::guard('hook:CartCheckout', function () use ($vars): void {
     $orderId = (int) ($vars['OrderID'] ?? 0);
     $userId  = (int) ($vars['UserID'] ?? 0);
-    // 2026-11-08 08:43 +03: AfterShoppingCartCheckout passes no UserID; read the order's client so the alert names them (whmcs-e2e)
+    // AfterShoppingCartCheckout passes no UserID; read the order's client so the alert names them
     if ($userId === 0 && $orderId > 0) {
         $userId = (int) Capsule::table('tblorders')->where('id', $orderId)->value('userid');
     }
@@ -196,7 +196,7 @@ add_hook('AfterShoppingCartCheckout', 1, fn (array $vars) => HookSupport::guard(
     $fullName  = $client ? trim(($client->firstname ?? '') . ' ' . ($client->lastname ?? '')) : 'Guest';
     $placeholders = [
         '{orderid}'   => (string) $orderId,
-        // 2026-12-10 14:47 +03: SMS is plain text, no HTML escape (Onyx #2313 LOW, #1153)
+        // SMS is plain text, no HTML escape
         '{fullname}'  => (string) ($fullName),
         '{firstname}' => (string) ($client->firstname ?? ''),
     ];
@@ -217,7 +217,7 @@ add_hook('AfterShoppingCartCheckout', 1, fn (array $vars) => HookSupport::guard(
 }));
 
 /*
- * 2026-12-10 13:08 +03: 1.1.0 events (Boss 3166, #1153). Every body runs inside HookSupport::guard(), every early
+ * 1.1.0 events. Every body runs inside HookSupport::guard(), every early
  * return is logged by HookSupport (Logger::logDebug), SMS goes through SmsHelper::send. New events stay OFF on an
  * upgraded site until an admin enables them (kwtsms_upgrade).
  */
@@ -417,7 +417,7 @@ add_hook('TicketOpen', 1, function (array $vars): void {
         HookSupport::sendToAdmins('admin_ticket_open', 'hook:TicketOpen', [
             '{ticketid}'   => HookSupport::esc((string) $ticket->tid),
             '{department}' => HookSupport::esc($department),
-            // 2026-12-10 14:47 +03: a guest sets this name; cut to 40 characters like the subject (Onyx #2313 LOW)
+            // a guest sets this name; cut to 40 characters like the subject
             '{fullname}'   => HookSupport::esc(HookSupport::cut($name !== '' ? $name : 'Guest', 40)),
         ]);
     });

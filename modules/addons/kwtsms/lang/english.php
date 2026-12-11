@@ -111,7 +111,7 @@ $_ADDONLANG = [
     'cleared'           => 'Log cleared.',
     'error_generic'     => 'An error occurred. Please try again.',
 
-    // 2026-12-10 13:09 +03: event names of the 1.1.0 SMS events (Templates and Integrations tabs). Boss 3166, #1153
+    // event names of the 1.1.0 SMS events (Templates and Integrations tabs)
     'evt_invoice_created'      => 'Invoice Created',
     'evt_invoice_reminder'     => 'Invoice Payment Reminder / Overdue',
     'evt_order_confirmation'   => 'Order Confirmation',

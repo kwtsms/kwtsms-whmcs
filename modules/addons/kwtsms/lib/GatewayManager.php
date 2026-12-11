@@ -35,16 +35,16 @@ class GatewayManager
 
     /**
      * Module version: the one source for kwtsms_config() and the User-Agent token.
-     * 2026-11-05 14:53 +03: moved here from kwtsms_config() so hooks can read it without the module file, #939.
+     * moved here from kwtsms_config() so hooks can read it without the module file.
      */
-    // 2026-11-08 08:26 +03: 1.0.1 (WHMCS 9.1 token fix), whmcs-101-release
-    // 2026-12-10 13:06 +03: 1.1.0: 13 new SMS events and kwtsms_upgrade(). Boss 3166, #1153.
+    // 1.0.1 (WHMCS 9.1 token fix)
+    // 1.1.0: 13 new SMS events and kwtsms_upgrade().
     public const VERSION = '1.1.0';
 
     /**
      * Product token passed as the kwtsms-php app_name (User-Agent): "kwtsms-whmcs/<VERSION>".
-     * 2026-11-05 14:53 +03: added so kwtSMS can count accounts per integration (name and version only,
-     * no personal data), #939.
+     * added so kwtSMS can count accounts per integration (name and version only,
+     * no personal data).
      */
     public static function appName(): string
     {
@@ -60,7 +60,7 @@ class GatewayManager
     public static function login(string $username, string $password): array
     {
         try {
-            // 2026-11-05 14:53 +03: app token for the User-Agent, #939
+            // app token for the User-Agent
             $client = new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
 
             $balance = $client->balance();
@@ -143,7 +143,7 @@ class GatewayManager
         }
 
         try {
-            // 2026-11-05 14:53 +03: app token for the User-Agent, #939
+            // app token for the User-Agent
             $client = new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
 
             $balance = $client->balance();

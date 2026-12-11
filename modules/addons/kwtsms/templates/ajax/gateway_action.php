@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-// 2026-12-10 14:47 +03: direct-access guard like kwtsms.php (Onyx #2313 LOW). Boss 3166, #1153
+// direct-access guard like kwtsms.php
 if (!defined('WHMCS')) {
     die('This file cannot be accessed directly');
 }
@@ -24,7 +24,7 @@ header('Content-Type: application/json');
 
 // CSRF validation
 $token = (string) ($_POST['token'] ?? '');
-// 2026-11-08 08:17 +03: token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token'] (whmcs-91-compat)
+// token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token']
 $expected = kwtsms_csrf_token();
 if ($expected === '' || !hash_equals($expected, $token)) {
     echo json_encode(['success' => false, 'error' => 'Invalid token.']);
@@ -61,7 +61,7 @@ switch ($action) {
             'gateway_enabled', 'test_mode', 'debug_log_enabled',
             'default_country_code', 'admin_phones', 'admin_evt_admin_new_order',
         ];
-        // 2026-12-10 13:06 +03: admin gates of the 1.1.0 admin events (Integrations tab). Boss 3166, #1153.
+        // admin gates of the 1.1.0 admin events (Integrations tab).
         $allowed = array_values(array_unique(array_merge($allowed, Events::adminGateKeys())));
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
@@ -86,7 +86,7 @@ switch ($action) {
 
     case 'save_templates':
         // Save event toggles + template content for Phase 1 events
-        // 2026-12-10 13:06 +03: all events in the catalog, not only the three Phase 1 ones. Boss 3166, #1153.
+        // all events in the catalog, not only the three Phase 1 ones.
         $events = Events::templateKeys();
         foreach ($events as $evt) {
             $toggleKey  = 'evt_' . $evt;

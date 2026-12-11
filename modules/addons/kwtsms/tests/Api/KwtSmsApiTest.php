@@ -18,7 +18,7 @@ use KwtSMS\MessageUtils;
  *
  * Run: KWTSMS_USERNAME=xxx KWTSMS_PASSWORD=yyy KWTSMS_TEST_NUMBER=965XXXXXXXX vendor/bin/phpunit --testsuite Api
  *
- * 2026-11-05 11:20 +03: send tests take the number from KWTSMS_TEST_NUMBER via testNumber()
+ * send tests take the number from KWTSMS_TEST_NUMBER via testNumber()
  * instead of a hard-coded sample mobile (sample numbers belong to real people); pure
  * normalization checks use 99912345678 (country code 999 is unassigned), int-testnumber.
  */

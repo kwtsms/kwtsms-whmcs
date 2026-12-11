@@ -2,8 +2,6 @@
 
 /**
  * FILE:      tests/Unit/NewEventsTest.php
- * CREATED:   2026-12-10 13:10 +03
- * TASK:      Boss 3166, #1153
  * AUTHOR:    kwtSMS
  * WHAT:      Checks the 1.1.0 events: defaults on a fresh install, upgrade() never overwriting an edited template,
  *            EN length (GSM-7, <= 160), AR length (<= 134 = 2 parts), placeholder coverage per event, hooks registered.
@@ -153,7 +151,7 @@ class NewEventsTest extends TestCase
                 $onePart[] = $key;
             }
         }
-        // 2026-12-10 13:10 +03: every Arabic default fits one part with typical values. Boss 3166, #1153.
+        // every Arabic default fits one part with typical values.
         $this->assertCount(count(Events::clientEvents()), $onePart, 'Arabic defaults over 70 chars: not all fit 1 part');
     }
 
@@ -189,7 +187,7 @@ class NewEventsTest extends TestCase
         $this->assertContains('admin_evt_admin_new_order', Events::adminGateKeys());
     }
 
-    // 2026-12-10 14:47 +03: Onyx #2313 LOWs: plain-text values and one-pass placeholder replace. #1153.
+    // plain-text values and one-pass placeholder replace.
     public function testPlaceholderValuesStayPlainText(): void
     {
         $this->assertSame("O'Brien & Sons <x>", \KwtSMS\WHMCS\HookSupport::esc("O'Brien & Sons <x>"));

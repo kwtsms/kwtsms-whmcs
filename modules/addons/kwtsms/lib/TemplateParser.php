@@ -50,8 +50,8 @@ class TemplateParser
             ->where('setting', $settingKey)
             ->value('value');
 
-        // 2026-12-02 07:51 +03: an empty Arabic template falls back to the English one,
-        // so an Arabic client still gets the SMS. Task #1954.
+        // an empty Arabic template falls back to the English one,
+        // so an Arabic client still gets the SMS.
         if (empty($template) && $language === 'ar') {
             $template = Capsule::table('tbladdonmodules')
                 ->where('module', self::MODULE)
@@ -73,13 +73,13 @@ class TemplateParser
             '{date}'        => date('Y-m-d'),
         ], $vars);
 
-        // 2026-12-10 14:47 +03: strtr replaces in one pass, so a value such as a client named "{companyname}" is never
-        // expanded again (str_replace ran key by key). Onyx #2313 LOW, #1153.
+        // strtr replaces in one pass, so a value such as a client named "{companyname}" is never
+        // expanded again (str_replace ran key by key).
         return strtr($template, array_map('strval', $placeholders));
     }
 
     /**
-     * 2026-12-02 07:51 +03: template language for a client. Task #1954: Arabic
+     * template language for a client: Arabic
      * templates were never sent because parse() was always called without a language.
      * WHMCS stores the client's language as a name ('arabic', 'english', ...);
      * empty = the system default language (tblconfiguration Language).
@@ -106,14 +106,14 @@ class TemplateParser
      */
     public static function defaultTemplates(): array
     {
-        // 2026-12-10 13:05 +03: the 1.1.0 events come from Events::defaultTemplates() (one catalog). Boss 3166, #1153.
+        // the 1.1.0 events come from Events::defaultTemplates() (one catalog).
         return array_merge([
             'tpl_client_registration'    => 'Hi {firstname}, welcome to {companyname}! Your account has been created successfully.',
             'tpl_client_registration_ar' => 'مرحباً {firstname}، أهلاً بك في {companyname}! تم إنشاء حسابك بنجاح.',
             'tpl_invoice_paid'           =>
                 'Hi {firstname}, invoice #{invoiceid} for {invoiceamount} has been paid. Thank you, {companyname}.',
-            // 2026-12-07 18:33 +03: greeting dropped so the Arabic SMS stays 1 part (70 Unicode chars) for long names
-            // and KD 12.500 amounts (manager template-qa c29418: was 72 chars = 2 parts). Task #1153.
+            // greeting dropped so the Arabic SMS stays 1 part (70 Unicode chars) for long names
+            // and KD 12.500 amounts (was 72 chars = 2 parts).
             'tpl_invoice_paid_ar'        =>
                 'تم دفع الفاتورة #{invoiceid} بمبلغ {invoiceamount}. شكراً، {companyname}.',
             'tpl_admin_new_order'        => 'New order #{orderid} placed by {fullname}. Login to review: {companyname}.',

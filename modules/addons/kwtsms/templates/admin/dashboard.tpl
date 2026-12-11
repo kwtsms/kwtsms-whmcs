@@ -26,7 +26,7 @@ try {
 }
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
-<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
+<?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 

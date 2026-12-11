@@ -1,6 +1,6 @@
 <?php declare(strict_types=1); ?>
 <?php include __DIR__ . '/_style.php'; ?>
-<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
+<?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
@@ -115,7 +115,7 @@
         </tr>
         <tr>
             <td style="padding:4px 0;color:var(--kwt-text-muted)">Version</td>
-            <?php /* 2026-11-08 08:26 +03: version from GatewayManager::VERSION, not hard-coded (whmcs-101-release) */ ?><td style="font-weight:700;text-align:right"><?= htmlspecialchars(\KwtSMS\WHMCS\GatewayManager::VERSION) ?></td>
+            <?php /* version from GatewayManager::VERSION, not hard-coded */ ?><td style="font-weight:700;text-align:right"><?= htmlspecialchars(\KwtSMS\WHMCS\GatewayManager::VERSION) ?></td>
         </tr>
         <tr>
             <td style="padding:4px 0;color:var(--kwt-text-muted)">WHMCS</td>

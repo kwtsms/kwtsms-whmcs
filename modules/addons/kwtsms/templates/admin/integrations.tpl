@@ -1,6 +1,6 @@
 <?php declare(strict_types=1); ?>
 <?php include __DIR__ . '/_style.php'; ?>
-<?php /* 2026-12-06 08:12 +03: inline colours are var(--kwt-*) tokens from _style.php, light look unchanged, #2225 */ ?>
+<?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
@@ -23,7 +23,7 @@
         </label>
     </div>
 
-    <?php /* 2026-12-10 13:08 +03: live admin toggles for ticket open, invoice paid, cancellation (1.1.0); gates are admin_evt_<event>. Boss 3166, #1153 */ ?>
+    <?php /* live admin toggles for ticket open, invoice paid, cancellation (1.1.0); gates are admin_evt_<event> */ ?>
     <div class="kwt-integration-item">
         <div class="kwt-integration-info">
             <h4>New Support Ticket</h4>
@@ -81,7 +81,7 @@
     </div>
 </div>
 
-<?php /* 2026-12-10 13:08 +03: Phase 2 preview card replaced; client events are live in 1.1.0 and switched in the Templates tab. Boss 3166, #1153 */ ?>
+<?php /* Phase 2 preview card replaced; client events are live in 1.1.0 and switched in the Templates tab */ ?>
 <div class="kwt-card">
     <div class="kwt-card-title">Client Notifications</div>
     <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">
@@ -111,7 +111,7 @@ window.kwtSaveIntegrations = async function() {
     fd.append('token', kwtToken);
     fd.append('action', 'save_settings');
     fd.append('admin_evt_admin_new_order', document.getElementById('kwt-admin-evt-order').checked ? '1' : '0');
-    // 2026-12-10 13:08 +03: the 1.1.0 admin gates. Boss 3166, #1153
+    // the 1.1.0 admin gates
     document.querySelectorAll('.kwt-admin-gate').forEach(function(el) {
         fd.append(el.dataset.key, el.checked ? '1' : '0');
     });

@@ -2,8 +2,6 @@
 
 /**
  * FILE:      modules/addons/kwtsms/lib/Events.php
- * CREATED:   2026-12-10 13:05 +03
- * TASK:      Boss 3166, #1153
  * AUTHOR:    kwtSMS
  * WHAT:      Catalog of the SMS events added in 1.1.0 (client and admin): label, description, placeholders,
  *            default on/off, default EN/AR templates. Also the seed list for a fresh activate() and upgrade().
@@ -25,8 +23,8 @@ class Events
     private const MODULE = 'kwtsms';
 
     /**
-     * 2026-12-10 13:05 +03: new client events (1.1.0). default_on = value of evt_<key> on a FRESH activate;
-     * upgrade() always inserts them OFF. Boss 3166, #1153.
+     * new client events (1.1.0). default_on = value of evt_<key> on a FRESH activate;
+     * upgrade() always inserts them OFF.
      *
      * @return array<string, array{label: string, description: string, placeholders: list<string>,
      *     default_on: bool, en: string, ar: string}>
@@ -120,9 +118,8 @@ class Events
     }
 
     /**
-     * 2026-12-10 13:05 +03: new admin events (1.1.0). English only: admin phones carry no language.
+     * new admin events (1.1.0). English only: admin phones carry no language.
      * Gate = admin_evt_<key> (Integrations tab, OFF by default); evt_<key> is the template switch parse() reads.
-     * Boss 3166, #1153.
      *
      * @return array<string, array{label: string, description: string, placeholders: list<string>, en: string}>
      */
@@ -151,7 +148,7 @@ class Events
     }
 
     /**
-     * 2026-12-10 13:05 +03: UI catalog for the Templates tab: the three original events plus the new ones.
+     * UI catalog for the Templates tab: the three original events plus the new ones.
      *
      * @return array<string, array{label: string, description: string, placeholders: list<string>}>
      */
@@ -216,7 +213,7 @@ class Events
     }
 
     /**
-     * 2026-12-10 13:05 +03: tpl_ settings of the new events (EN, client AR).
+     * tpl_ settings of the new events (EN, client AR).
      *
      * @return array<string, string>
      */
@@ -234,7 +231,7 @@ class Events
     }
 
     /**
-     * 2026-12-10 13:05 +03: evt_ / admin_evt_ settings of the new events.
+     * evt_ / admin_evt_ settings of the new events.
      *
      * @param bool $fresh true = fresh activate (client events per default_on); false = upgrade (all OFF)
      * @return array<string, string>
@@ -254,8 +251,8 @@ class Events
     }
 
     /**
-     * 2026-12-10 13:05 +03: upgrade from a version without these events. Inserts only settings that do not exist:
-     * toggles OFF, templates never overwritten (an admin's edit survives). Boss 3166, #1153.
+     * upgrade from a version without these events. Inserts only settings that do not exist:
+     * toggles OFF, templates never overwritten (an admin's edit survives).
      *
      * @return int number of settings inserted
      */

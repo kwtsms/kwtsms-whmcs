@@ -2,8 +2,6 @@
 
 /**
  * FILE:      modules/addons/kwtsms/lib/HookSupport.php
- * CREATED:   2026-12-10 13:07 +03
- * TASK:      Boss 3166, #1153
  * AUTHOR:    kwtSMS
  * WHAT:      Shared helpers for the 1.1.0 hooks: crash-proof wrapper, client lookup + send, admin send,
  *            invoice and service context, money formatting.
@@ -27,7 +25,7 @@ class HookSupport
     private const THREE_DECIMALS = ['KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'LYD', 'TND'];
 
     /**
-     * 2026-12-10 13:07 +03: run a hook body so an exception never breaks WHMCS; log it instead.
+     * run a hook body so an exception never breaks WHMCS; log it instead.
      */
     public static function guard(string $hook, callable $body): void
     {
@@ -40,9 +38,8 @@ class HookSupport
 
     /**
      * Placeholder value for SMS text.
-     * 2026-12-10 14:47 +03: no HTML escaping any more: an SMS is plain text, so O'Brien arrived as O&#039;Brien and
+     * no HTML escaping any more: an SMS is plain text, so O'Brien arrived as O&#039;Brien and
      * the SMS got longer. HTML is stripped by the library before sending and every admin view escapes on display.
-     * Onyx #2313 LOW, Boss 3166, #1153.
      */
     public static function esc(string $value): string
     {
@@ -56,7 +53,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: money string with the client's currency prefix/suffix and 3 decimals for 3-decimal currencies.
+     * money string with the client's currency prefix/suffix and 3 decimals for 3-decimal currencies.
      */
     public static function money(float $amount, int $currencyId): string
     {
@@ -66,7 +63,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: invoice row, its client, formatted amount and the number the client sees (invoicenum or id).
+     * invoice row, its client, formatted amount and the number the client sees (invoicenum or id).
      *
      * @return array{invoice: object, client: object|null, amount: string, number: string}|null null when the invoice is missing
      */
@@ -89,7 +86,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: service row with product name, for module hooks and cancellations.
+     * service row with product name, for module hooks and cancellations.
      *
      * @return array{userid: int, productname: string, domain: string, servicename: string}|null
      */
@@ -110,7 +107,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: full client-SMS path: client + phone, Arabic or English template, escaped
+     * full client-SMS path: client + phone, Arabic or English template, escaped
      * firstname/fullname added, every skip logged, then SmsHelper::send. $placeholders must already be escaped.
      *
      * @param array<string, string> $placeholders
@@ -150,7 +147,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: AfterModule* hooks: service id from $vars['params']['serviceid'], then the client SMS.
+     * AfterModule* hooks: service id from $vars['params']['serviceid'], then the client SMS.
      *
      * @param array<string, mixed> $vars hook vars
      */
@@ -174,7 +171,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: AfterRegistrar* hooks: domain row by $vars['params']['domainid'], then the client SMS.
+     * AfterRegistrar* hooks: domain row by $vars['params']['domainid'], then the client SMS.
      *
      * @param array<string, mixed> $vars hook vars
      */
@@ -194,7 +191,7 @@ class HookSupport
     }
 
     /**
-     * 2026-12-10 13:07 +03: admin SMS path: gate admin_evt_<event> must be '1', admin phones set, template on.
+     * admin SMS path: gate admin_evt_<event> must be '1', admin phones set, template on.
      * Every skip is logged. $placeholders must already be escaped.
      *
      * @param array<string, string> $placeholders

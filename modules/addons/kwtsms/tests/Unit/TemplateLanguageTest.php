@@ -2,8 +2,6 @@
 
 /**
  * FILE:      tests/Unit/TemplateLanguageTest.php
- * CREATED:   2026-12-02 07:51 +03
- * TASK:      #1954
  * AUTHOR:    kwtSMS
  * WHAT:      Checks that an Arabic client gets the Arabic template, an English or unset client the English one,
  *            and that an empty Arabic template falls back to English.
@@ -24,7 +22,7 @@ class TemplateLanguageTest extends TestCase
 {
     public static function setUpBeforeClass(): void
     {
-        // 2026-12-02 07:54 +03: WHMCS is not loaded in unit tests; use the in-memory Capsule. Task #1954.
+        // WHMCS is not loaded in unit tests; use the in-memory Capsule.
         require_once __DIR__ . '/../Stubs/Capsule.php';
     }
 

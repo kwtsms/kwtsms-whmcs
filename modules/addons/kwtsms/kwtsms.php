@@ -43,7 +43,7 @@ function kwtsms_config(): array
     return [
         'name'        => 'kwtSMS',
         'description' => 'Send automated SMS to clients and admins via kwtSMS (kwtsms.com). Kuwait market A2P SMS gateway.',
-        'version'     => GatewayManager::VERSION, // 2026-11-05 14:53 +03: single version source, #939
+        'version'     => GatewayManager::VERSION, // single version source
         'author'      => 'kwtSMS',
         'language'    => 'english',
         'fields'      => [],
@@ -113,7 +113,7 @@ function kwtsms_activate(): array
             'evt_invoice_paid'          => '1',
             'evt_admin_new_order'       => '1',
             'admin_evt_admin_new_order' => '1',
-        // 2026-12-10 13:06 +03: new 1.1.0 events: client ON except service_terminated, admin OFF. Boss 3166, #1153.
+        // new 1.1.0 events: client ON except service_terminated, admin OFF.
         ], Events::defaultToggles(true), TemplateParser::defaultTemplates());
 
         foreach ($defaults as $key => $value) {
@@ -130,9 +130,9 @@ function kwtsms_activate(): array
 }
 
 /**
- * 2026-12-10 13:06 +03: WHMCS calls this when the module version changes (no re-activation on a live site).
+ * WHMCS calls this when the module version changes (no re-activation on a live site).
  * Inserts the 1.1.0 event settings that are missing, toggles OFF, and never overwrites a saved template, so the
- * site sends nothing new until an admin switches each event on. Boss 3166, #1153.
+ * site sends nothing new until an admin switches each event on.
  *
  * @param array<string, mixed> $vars ['version' => previously installed version]
  */
@@ -178,8 +178,8 @@ function kwtsms_deactivate(): array
  */
 /**
  * WHMCS admin CSRF token for the module's AJAX calls.
- * 2026-11-08 08:17 +03: WHMCS 9.1 derives the token (generate_token) instead of keeping
- * $_SESSION['token']; older versions keep the session key. whmcs-91-compat.
+ * WHMCS 9.1 derives the token (generate_token) instead of keeping
+ * $_SESSION['token']; older versions keep the session key.
  */
 function kwtsms_csrf_token(): string
 {
@@ -242,12 +242,12 @@ function kwtsms_output(array $vars): void
         'debug_log_enabled'    => GatewayManager::get('debug_log_enabled'),
         'admin_phones'         => GatewayManager::get('admin_phones'),
         'admin_evt_new_order'  => GatewayManager::get('admin_evt_admin_new_order'),
-        // 2026-12-10 13:06 +03: admin gates of the new admin events, for the Integrations tab. Boss 3166, #1153.
+        // admin gates of the new admin events, for the Integrations tab.
         'admin_evt_gates'      => array_combine(
             Events::adminGateKeys(),
             array_map(static fn(string $k): string => GatewayManager::get($k), Events::adminGateKeys())
         ),
-        // 2026-11-08 08:17 +03: token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token'] (whmcs-91-compat)
+        // token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token']
         'whmcs_token'          => kwtsms_csrf_token(),
     ];
 

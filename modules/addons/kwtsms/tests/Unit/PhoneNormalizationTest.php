@@ -28,7 +28,7 @@ class PhoneNormalizationTest extends TestCase
      */
     public static function phoneProvider(): array
     {
-        // 2026-11-05 11:21 +03: mock numbers use 99912345678 (country code 999 is unassigned,
+        // mock numbers use 99912345678 (country code 999 is unassigned,
         // nobody holds it) instead of a sample Kuwait mobile that belongs to a real person;
         // normalizePhone() has no country rules, so the cases test the same logic, int-testnumber.
         return [

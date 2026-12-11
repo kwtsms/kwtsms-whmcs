@@ -2,8 +2,6 @@
 
 /**
  * FILE:      tests/Stubs/Capsule.php
- * CREATED:   2026-12-02 07:54 +03
- * TASK:      #1954
  * AUTHOR:    kwtSMS
  * WHAT:      In-memory stand-in for WHMCS\Database\Capsule: table -> [setting => value], where()/value() only.
  * WHY:       TemplateParser reads settings through Capsule; WHMCS is not loaded in unit tests.
@@ -16,7 +14,7 @@ declare(strict_types=1);
 namespace WHMCS\Database;
 
 if (!class_exists(Capsule::class)) {
-    // 2026-12-02 07:51 +03: in-memory stand-in: table -> [setting => value]. Task #1954.
+    // in-memory stand-in: table -> [setting => value].
     class Capsule
     {
         /** @var array<string, array<string, string>> */
@@ -44,7 +42,7 @@ if (!class_exists(Capsule::class)) {
                     return Capsule::$rows[$this->table][$this->setting] ?? null;
                 }
 
-                // 2026-12-10 13:10 +03: exists() and insert() for Events::upgrade() tests. Boss 3166, #1153.
+                // exists() and insert() for Events::upgrade() tests.
                 public function exists(): bool
                 {
                     return isset(Capsule::$rows[$this->table][$this->setting]);
