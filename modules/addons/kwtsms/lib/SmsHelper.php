@@ -190,6 +190,9 @@ class SmsHelper
             'error'   => $errorCode,
             'msgid'   => $msgid,
             'balance_after' => $balanceAfter,
+            'test_mode' => $testMode,
+            // The answer says "test": true when the kwtSMS account's own Test mode queued a live send as a test.
+            'account_test' => $result === 'OK' && !$testMode && ($apiReply['test'] ?? false) === true,
         ];
     }
 

@@ -331,7 +331,12 @@ window.kwtSendTestSms = async function() {
     try {
         const r = await fetch(kwtTest, {method: 'POST', body: fd});
         const d = await r.json();
-        if (d.success) {
+        if (d.success && d.account_test) {
+            // The kwtSMS account's own Test mode turned this send into a test: say so, it was not delivered.
+            showMsg('kwt-test-msg', 'Test mode is on in your kwtSMS account: this SMS was queued as a test and not delivered. Its credits are held until you delete it from the Sending Queue. Turn Test mode off in your kwtSMS account to deliver.', 'info');
+        } else if (d.success && d.test_mode) {
+            showMsg('kwt-test-msg', 'Test mode is on (Settings): the SMS was queued as a test and not delivered.', 'info');
+        } else if (d.success) {
             showMsg('kwt-test-msg', 'Test SMS sent successfully. Sent: ' + (d.sent || 1) + ' message(s).', 'success');
         } else {
             showMsg('kwt-test-msg', 'Failed: ' + (d.error || 'Unknown error'), 'danger');
