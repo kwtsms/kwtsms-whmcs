@@ -112,8 +112,9 @@ class PayLinkAction
             . '<button type="button" class="btn btn-primary btn-sm" id="' . $id . '-send">' . $icon('fas fa-sms') . $e($t('paylink_send')) . '</button>'
             . '<div id="' . $id . '-result" style="margin-top:6px" aria-live="polite"></div>'
             . '<script>(function(){var c=' . $json . ',p="' . $id . '",$=function(s){return document.getElementById(p+s)};'
-            // Match the width of the WHMCS buttons in the same container (the CSS max-width is the fallback).
+            // From 768px up match the width of the WHMCS buttons in the same container (the CSS max-width is the fallback); phones get the full column.
             . 'var w=function(){var x=document.getElementById(p),o=x.parentNode,l=1e9,h=-1e9,k=0;'
+            . 'if(window.innerWidth<768){x.style.maxWidth="none";x.style.marginLeft=x.style.marginRight="auto";return;}'
             . 'o.querySelectorAll("a.btn,button.btn,input.btn").forEach(function(e){if(x.contains(e)||!e.offsetWidth)return;'
             . 'var q=e.getBoundingClientRect();l=Math.min(l,q.left);h=Math.max(h,q.right);k++;});'
             . 'if(k&&h-l>150){var m=o.getBoundingClientRect(),z=getComputedStyle(o);x.style.maxWidth=Math.round(h-l)+"px";'
