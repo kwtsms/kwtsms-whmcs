@@ -24,6 +24,9 @@ class HookSupport
     /** 3-decimal currencies: KD 12.500, never KD 12.50 (same list as the InvoicePaid hook). */
     private const THREE_DECIMALS = ['KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'LYD', 'TND'];
 
+    /** Seconds before the same pay link SMS can go to the same client again (stops double clicks and repeat sends). */
+    public const PAYLINK_COOLDOWN = 300;
+
     /**
      * run a hook body so an exception never breaks WHMCS; log it instead.
      */
@@ -217,6 +220,16 @@ class HookSupport
             ], TemplateParser::languageFor($client->language ?? ''));
             if ($message === null) {
                 return $fail('Pay link template is switched off or empty', $masked);
+            }
+            $recent = Capsule::table('mod_kwtsms_log')
+                ->where('event', 'invoice_paylink')
+                ->where('clientid', (int) $ctx['invoice']->userid)
+                ->where('message', $message)
+                ->where('result', 'OK')
+                ->where('created_at', '>=', date('Y-m-d H:i:s', time() - self::PAYLINK_COOLDOWN))
+                ->exists();
+            if ($recent) {
+                return $fail('This pay link was sent less than 5 minutes ago', $masked, $message);
             }
             $send ??= [SmsHelper::class, 'send'];
             $res = $send($phone, $message, 'invoice_paylink', 'customer', (int) $ctx['invoice']->userid);

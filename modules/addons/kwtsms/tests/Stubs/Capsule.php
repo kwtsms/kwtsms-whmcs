@@ -34,8 +34,13 @@ if (!class_exists(Capsule::class)) {
                 {
                 }
 
-                public function where(string $col, mixed $val): self
+                public function where(string $col, mixed $val, mixed $third = null): self
                 {
+                    if (func_num_args() === 3) {
+                        // where(col, '>=', value): kept as [operator, value] for first().
+                        $this->conds[$col] = [(string) $val, $third];
+                        return $this;
+                    }
                     if ($col === 'setting') {
                         $this->setting = (string) $val;
                     }
@@ -48,7 +53,16 @@ if (!class_exists(Capsule::class)) {
                 {
                     foreach (Capsule::$records[$this->table] ?? [] as $row) {
                         foreach ($this->conds as $c => $v) {
-                            if (!array_key_exists($c, $row) || (string) $row[$c] !== (string) $v) {
+                            if (!array_key_exists($c, $row)) {
+                                continue 2;
+                            }
+                            if (is_array($v)) {
+                                if ($v[0] === '>=' && strcmp((string) $row[$c], (string) $v[1]) >= 0) {
+                                    continue;
+                                }
+                                continue 2;
+                            }
+                            if ((string) $row[$c] !== (string) $v) {
                                 continue 2;
                             }
                         }
@@ -69,6 +83,9 @@ if (!class_exists(Capsule::class)) {
                 // exists() and insert() for Events::upgrade() tests.
                 public function exists(): bool
                 {
+                    if (isset(Capsule::$records[$this->table])) {
+                        return $this->first() !== null;
+                    }
                     return isset(Capsule::$rows[$this->table][$this->setting]);
                 }
 

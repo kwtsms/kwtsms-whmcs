@@ -153,6 +153,34 @@ class PayLinkTest extends TestCase
         $this->assertSame(['96511122233', $r['text'], 'invoice_paylink', 'customer', 2], $calls[0]);
     }
 
+    public function testHelperRefusesRepeatWithinCooldown(): void
+    {
+        $this->seedInvoice('Unpaid', 'english');
+        $send = fn(): array => ['success' => true, 'msgid' => 'M1'];
+        $first = HookSupport::sendInvoicePayLink(5, $send);
+        $this->assertTrue($first['ok']);
+        $log = static fn(string $result, string $at): array => ['event' => 'invoice_paylink', 'clientid' => 2,
+            'message' => $first['text'], 'result' => $result, 'created_at' => $at];
+
+        // A sent copy 1 minute ago blocks the repeat, without calling the gateway.
+        Capsule::$records['mod_kwtsms_log'] = [$log('OK', date('Y-m-d H:i:s', time() - 60))];
+        $called = false;
+        $r = HookSupport::sendInvoicePayLink(5, function () use (&$called): array {
+            $called = true;
+            return ['success' => true, 'msgid' => 'M2'];
+        });
+        $this->assertFalse($r['ok']);
+        $this->assertSame('This pay link was sent less than 5 minutes ago', $r['error']);
+        $this->assertFalse($called);
+
+        // A failed try, or a send older than the cooldown, does not block.
+        Capsule::$records['mod_kwtsms_log'] = [
+            $log('ERROR', date('Y-m-d H:i:s', time() - 60)),
+            $log('OK', date('Y-m-d H:i:s', time() - HookSupport::PAYLINK_COOLDOWN - 60)),
+        ];
+        $this->assertTrue(HookSupport::sendInvoicePayLink(5, $send)['ok']);
+    }
+
     public function testHelperPicksArabicForArabicClient(): void
     {
         $this->seedInvoice('Unpaid', 'arabic');
