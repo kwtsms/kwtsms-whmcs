@@ -240,7 +240,7 @@ class PayLinkTest extends TestCase
         $this->assertStringNotContainsString('<form', $html);
         $this->assertStringContainsString('value="https://', $html);
         $this->assertStringNotContainsString('tok"><b>', $html, 'token is escaped inside the script');
-        $this->assertStringContainsString('Send by SMS', $html);
+        $this->assertStringContainsString('Send pay link by SMS', $html);
         $ar = PayLinkAction::box(5, 'Unpaid', 'tok', 'x', PayLinkAction::lang('Arabic'));
         $this->assertStringContainsString('dir="rtl"', $ar);
         $this->assertStringContainsString('رابط الدفع', $ar);
