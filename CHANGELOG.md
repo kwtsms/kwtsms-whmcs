@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.2.1]
+
+### Changed
+- Pay link box on the invoice page: new look.
+- Pay link SMS: shorter default text.
+
 ## [1.2.0]
 
 ### Added
