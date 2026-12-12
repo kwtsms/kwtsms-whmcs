@@ -127,7 +127,7 @@ $_ADDONLANG = [
     'paylink_send'             => 'أرسل رابط الدفع برسالة SMS',
     'paylink_sending'          => 'جاري الإرسال...',
     'paylink_sent'             => 'تم إرسال الرسالة إلى',
-    'paylink_test'             => 'وضع الاختبار: وُضعت في قائمة الانتظار إلى',
+    'paylink_test'             => 'الإرسال التجريبي: في طابور الإرسال إلى',
     'paylink_msgid'            => 'رقم الرسالة',
     'paylink_failed'           => 'لم تُرسل:',
 ];
