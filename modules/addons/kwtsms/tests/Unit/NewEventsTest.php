@@ -149,12 +149,12 @@ class NewEventsTest extends TestCase
             }
             $len = mb_strlen(self::fill($text));
             $this->assertLessThanOrEqual(134, $len, $key);
-            if ($len <= 70) {
+            if ($len <= 70 && !str_contains($key, 'paylink')) {
                 $onePart[] = $key;
             }
         }
         // every Arabic default fits one part with typical values.
-        // the pay link text carries a URL, so it is always more than one part.
+        // the pay link text is left out: its part count depends on the length of the site's link.
         $this->assertCount(count(Events::clientEvents()) - 1, $onePart, 'Arabic defaults over 70 chars: not all fit 1 part');
     }
 

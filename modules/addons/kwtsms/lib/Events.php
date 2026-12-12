@@ -59,8 +59,8 @@ class Events
                 'placeholders' => $inv,
                 'default_on' => true,
                 'always_on' => true,
-                'en' => 'Invoice {invoiceid}: {invoiceamount}, due {invoiceduedate}. Pay here: {paylink}',
-                'ar' => 'فاتورة {invoiceid}: {invoiceamount}، تستحق {invoiceduedate}. ادفعوا هنا: {paylink}',
+                'en' => 'Invoice {invoiceid}: {invoiceamount}. Pay here: {paylink}',
+                'ar' => 'فاتورة {invoiceid}: {invoiceamount}. ادفعوا هنا: {paylink}',
             ],
             'order_confirmation' => [
                 'label' => 'Order Confirmation',

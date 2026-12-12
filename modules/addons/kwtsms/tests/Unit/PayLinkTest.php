@@ -117,7 +117,7 @@ class PayLinkTest extends TestCase
     {
         $fresh = Events::defaultToggles(true) + Events::defaultTemplates();
         $this->assertSame('1', $fresh['evt_invoice_paylink']);
-        $this->assertSame('Invoice {invoiceid}: {invoiceamount}, due {invoiceduedate}. Pay here: {paylink}', $fresh['tpl_invoice_paylink']);
+        $this->assertSame('Invoice {invoiceid}: {invoiceamount}. Pay here: {paylink}', $fresh['tpl_invoice_paylink']);
         $this->assertStringContainsString('{paylink}', $fresh['tpl_invoice_paylink_ar']);
     }
 
@@ -146,7 +146,7 @@ class PayLinkTest extends TestCase
         $this->assertSame('965******33', $r['phone']);
         $this->assertTrue($r['test_mode']);
         $this->assertStringContainsString('KD 12.500', $r['text']);
-        $this->assertStringContainsString('due 2026-12-31', $r['text']);
+        $this->assertStringNotContainsString('2026-12-31', $r['text']);
         $this->assertStringContainsString('Pay here: ', $r['text']);
         $this->assertMatchesRegularExpression('#Pay here: https://\S+$#', $r['text']);
         $this->assertCount(1, $calls);
