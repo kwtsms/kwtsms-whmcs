@@ -11,6 +11,7 @@
 
 ### Changed
 - Arabic wording matches the kwtSMS portal; the admin pages follow the admin theme colours.
+- Send Test SMS says when the message was queued as a test and not delivered.
 
 ### Fixed
 - Bug fixes.
