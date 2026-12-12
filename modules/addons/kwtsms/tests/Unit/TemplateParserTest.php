@@ -57,6 +57,9 @@ class TemplateParserTest extends TestCase
         $templates = TemplateParser::defaultTemplates();
 
         foreach ($templates as $key => $template) {
+            if (str_starts_with($key, 'tpl_invoice_paylink')) {
+                continue; // neutral text, the site adds its own name
+            }
             $this->assertStringContainsString(
                 '{companyname}',
                 $template,

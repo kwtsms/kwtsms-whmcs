@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.2.0]
+
+### Added
+- `{paylink}` placeholder for the invoice created and payment reminder SMS: a payment link for the invoice, the client-area invoice page by default.
+- Pay link SMS template (English and Arabic), editable in the Templates tab.
+- "Pay link" box on the admin page of an Unpaid invoice: copy the link or send it to the client by SMS.
+- Helper for developers: `HookSupport::sendInvoicePayLink($invoiceId)`.
+- Upgrades add the new template and keep the texts you saved.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added

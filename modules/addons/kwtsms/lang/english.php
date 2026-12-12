@@ -125,4 +125,16 @@ $_ADDONLANG = [
     'evt_admin_ticket_open'    => 'New Ticket (Admin Alert)',
     'evt_admin_cancellation'   => 'Cancellation Request (Admin Alert)',
     'evt_admin_invoice_paid'   => 'Invoice Paid (Admin Alert)',
+    'evt_invoice_paylink'      => 'Invoice Pay Link',
+    // pay link box on the admin invoice page
+    'dir'                      => 'ltr',
+    'paylink_title'            => 'Pay link',
+    'paylink_copy'             => 'Copy',
+    'paylink_copied'           => 'Copied.',
+    'paylink_send'             => 'Send by SMS',
+    'paylink_sending'          => 'Sending...',
+    'paylink_sent'             => 'SMS sent to',
+    'paylink_test'             => 'Queued as test (test mode) to',
+    'paylink_msgid'            => 'msg id',
+    'paylink_failed'           => 'Not sent:',
 ];

@@ -26,12 +26,14 @@ class Events
      * new client events (1.1.0). default_on = value of evt_<key> on a FRESH activate;
      * upgrade() always inserts them OFF.
      *
+     * always_on = the template switch is on even after an upgrade (nothing sends it automatically).
+     *
      * @return array<string, array{label: string, description: string, placeholders: list<string>,
-     *     default_on: bool, en: string, ar: string}>
+     *     default_on: bool, en: string, ar: string, always_on?: bool}>
      */
     public static function clientEvents(): array
     {
-        $inv = ['{firstname}', '{fullname}', '{invoiceid}', '{invoiceamount}', '{invoiceduedate}'];
+        $inv = ['{firstname}', '{fullname}', '{invoiceid}', '{invoiceamount}', '{invoiceduedate}', '{paylink}'];
         $svc = ['{firstname}', '{fullname}', '{servicename}', '{productname}', '{servicedomain}'];
         return [
             'invoice_created' => [
@@ -49,6 +51,16 @@ class Events
                 'default_on' => true,
                 'en' => '{companyname}: payment reminder. Invoice #{invoiceid} for {invoiceamount} is due {invoiceduedate}.',
                 'ar' => 'تذكير: الفاتورة #{invoiceid} بمبلغ {invoiceamount} تستحق {invoiceduedate}. {companyname}',
+            ],
+            // 1.2.0: sent only on request (HookSupport::sendInvoicePayLink), never by a WHMCS hook.
+            'invoice_paylink' => [
+                'label' => 'Invoice Pay Link',
+                'description' => 'Sent when an invoice pay link is sent by SMS from a button or script. No WHMCS event sends it by itself.',
+                'placeholders' => $inv,
+                'default_on' => true,
+                'always_on' => true,
+                'en' => 'Invoice {invoiceid}: {invoiceamount}, due {invoiceduedate}. Pay here: {paylink}',
+                'ar' => 'فاتورة {invoiceid}: {invoiceamount}، تستحق {invoiceduedate}. ادفعوا هنا: {paylink}',
             ],
             'order_confirmation' => [
                 'label' => 'Order Confirmation',
@@ -240,7 +252,8 @@ class Events
     {
         $out = [];
         foreach (self::clientEvents() as $key => $meta) {
-            $out['evt_' . $key] = ($fresh && $meta['default_on']) ? '1' : '0';
+            $on = ($fresh && $meta['default_on']) || !empty($meta['always_on']);
+            $out['evt_' . $key] = $on ? '1' : '0';
         }
         foreach (array_keys(self::adminEvents()) as $key) {
             // The template switch stays on; the admin gate (admin_evt_) is what keeps it silent until enabled.

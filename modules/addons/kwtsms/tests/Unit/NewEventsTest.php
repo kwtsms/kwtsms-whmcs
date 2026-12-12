@@ -30,7 +30,7 @@ class NewEventsTest extends TestCase
         '{servicename}' => 'Business Hosting (example.com)', '{productname}' => 'Business Hosting',
         '{servicedomain}' => 'example.com', '{ticketid}' => 'ABC-123456',
         '{ticketsubject}' => 'Subject of forty characters, no more.', '{domain}' => 'example-domain.com',
-        '{department}' => 'Technical Support', '{canceltype}' => 'End of Billing Period', '{date}' => '2026-12-31',
+        '{paylink}' => 'https://example.com/pay/abc123', '{department}' => 'Technical Support', '{canceltype}' => 'End of Billing Period', '{date}' => '2026-12-31',
     ];
 
     public static function setUpBeforeClass(): void
@@ -57,7 +57,7 @@ class NewEventsTest extends TestCase
 
     public function testThirteenNewEvents(): void
     {
-        $this->assertCount(10, Events::clientEvents());
+        $this->assertCount(11, Events::clientEvents());
         $this->assertCount(3, Events::adminEvents());
     }
 
@@ -65,6 +65,7 @@ class NewEventsTest extends TestCase
     {
         $t = Events::defaultToggles(true);
         foreach (array_keys(Events::clientEvents()) as $key) {
+            // invoice_paylink is on (nothing sends it by itself) and service_terminated off.
             $this->assertSame($key === 'service_terminated' ? '0' : '1', $t['evt_' . $key], $key);
         }
         foreach (array_keys(Events::adminEvents()) as $key) {
@@ -76,7 +77,8 @@ class NewEventsTest extends TestCase
     {
         $t = Events::defaultToggles(false);
         foreach (array_keys(Events::clientEvents()) as $key) {
-            $this->assertSame('0', $t['evt_' . $key], $key);
+            // invoice_paylink stays on: only a button or script sends it.
+            $this->assertSame($key === 'invoice_paylink' ? '1' : '0', $t['evt_' . $key], $key);
         }
         foreach (array_keys(Events::adminEvents()) as $key) {
             $this->assertSame('0', $t['admin_evt_' . $key], $key);
@@ -152,7 +154,8 @@ class NewEventsTest extends TestCase
             }
         }
         // every Arabic default fits one part with typical values.
-        $this->assertCount(count(Events::clientEvents()), $onePart, 'Arabic defaults over 70 chars: not all fit 1 part');
+        // the pay link text carries a URL, so it is always more than one part.
+        $this->assertCount(count(Events::clientEvents()) - 1, $onePart, 'Arabic defaults over 70 chars: not all fit 1 part');
     }
 
     public function testEveryTemplateUsesOnlyPlaceholdersOfItsEvent(): void
@@ -165,7 +168,10 @@ class NewEventsTest extends TestCase
             foreach (self::placeholdersIn($text) as $ph) {
                 $this->assertContains($ph, array_merge($catalog[$event]['placeholders'], $global), "$key uses $ph");
             }
-            $this->assertStringContainsString('{companyname}', $text, $key);
+            if (!str_starts_with($key, 'tpl_invoice_paylink')) {
+                // the pay link text is neutral on purpose: the site edits it to carry its own name.
+                $this->assertStringContainsString('{companyname}', $text, $key);
+            }
         }
     }
 

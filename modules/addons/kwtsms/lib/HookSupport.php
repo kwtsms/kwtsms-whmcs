@@ -147,6 +147,118 @@ class HookSupport
     }
 
     /**
+     * Value of the {paylink} placeholder for an invoice.
+     * A site may ship includes/kwt_paylink.php (in the WHMCS root) defining kwt_paylink_url(int $invoiceId): string;
+     * its result is used when it returns a non-empty string. Anything else (no file, no function, an exception,
+     * an empty answer) falls back to the client-area invoice page: <SystemURL>/viewinvoice.php?id=<id>.
+     */
+    public static function payLink(int $invoiceId): string
+    {
+        try {
+            if (!function_exists('kwt_paylink_url') && defined('ROOTDIR')) {
+                $file = rtrim((string) ROOTDIR, '/\\') . '/includes/kwt_paylink.php';
+                if (is_file($file)) {
+                    require_once $file;
+                }
+            }
+            if (function_exists('kwt_paylink_url')) {
+                $url = trim((string) kwt_paylink_url($invoiceId));
+                if ($url !== '') {
+                    return $url;
+                }
+            }
+        } catch (\Throwable $e) {
+            Logger::logDebug('warning', __METHOD__, 'kwt_paylink_url failed, using the invoice page: ' . $e->getMessage());
+        }
+        $base = rtrim(trim((string) (Capsule::table('tblconfiguration')->where('setting', 'SystemURL')->value('value') ?? '')), '/');
+        return $base . '/viewinvoice.php?id=' . $invoiceId;
+    }
+
+    /**
+     * Send the invoice_paylink SMS for one Unpaid invoice (for an admin "Send pay link by SMS" button).
+     * Same path as every client SMS: client language picks the EN or AR template, SmsHelper::send does the
+     * gateway login, Sender ID, module test mode and logging.
+     *
+     * Call: $r = \KwtSMS\WHMCS\HookSupport::sendInvoicePayLink($invoiceId);
+     * Return: ['ok' => bool, 'msgid' => string|null, 'error' => string|null, 'phone' => masked (e.g. 965******78),
+     *          'text' => the SMS text sent ('' when nothing was built), 'test_mode' => bool].
+     * $send is a test seam (default SmsHelper::send).
+     *
+     * @param callable|null $send replacement for SmsHelper::send (tests only)
+     * @return array{ok: bool, msgid: string|null, error: string|null, phone: string, text: string, test_mode: bool}
+     */
+    public static function sendInvoicePayLink(int $invoiceId, ?callable $send = null): array
+    {
+        $fail = static fn(string $error, string $phone = '', string $text = ''): array => [
+            'ok' => false, 'msgid' => null, 'error' => $error, 'phone' => $phone, 'text' => $text,
+            'test_mode' => GatewayManager::get('test_mode') === '1',
+        ];
+        try {
+            $ctx = $invoiceId > 0 ? self::invoiceContext($invoiceId) : null;
+            if ($ctx === null) {
+                return $fail('Invoice not found');
+            }
+            if ((string) ($ctx['invoice']->status ?? '') !== 'Unpaid') {
+                return $fail('Invoice is not Unpaid');
+            }
+            $client = $ctx['client'];
+            $phone = trim((string) ($client->phonenumber ?? ''));
+            if ($client === null || $phone === '') {
+                return $fail('No phone on client');
+            }
+            $masked = self::maskPhone($phone);
+            $message = TemplateParser::parse('invoice_paylink', [
+                '{invoiceid}'      => $ctx['number'],
+                '{invoiceamount}'  => self::esc($ctx['amount']),
+                '{invoiceduedate}' => (string) ($ctx['invoice']->duedate ?? ''),
+                '{paylink}'        => self::payLink($invoiceId),
+                '{firstname}'      => self::esc((string) ($client->firstname ?? '')),
+                '{fullname}'       => self::esc(trim(($client->firstname ?? '') . ' ' . ($client->lastname ?? ''))),
+            ], TemplateParser::languageFor($client->language ?? ''));
+            if ($message === null) {
+                return $fail('Pay link template is switched off or empty', $masked);
+            }
+            $send ??= [SmsHelper::class, 'send'];
+            $res = $send($phone, $message, 'invoice_paylink', 'customer', (int) $ctx['invoice']->userid);
+            $ok = (bool) ($res['success'] ?? false);
+            $error = $ok ? null : (string) ($res['error'] ?? 'Send failed');
+            return [
+                'ok'        => $ok,
+                'msgid'     => $ok && isset($res['msgid']) ? (string) $res['msgid'] : null,
+                'error'     => $error,
+                'phone'     => $masked,
+                'text'      => $message,
+                'test_mode' => (bool) ($res['test_mode'] ?? (GatewayManager::get('test_mode') === '1')),
+            ];
+        } catch (\Throwable $e) {
+            Logger::logDebug('error', __METHOD__, 'Pay link send failed: ' . $e->getMessage());
+            return $fail('Send failed');
+        }
+    }
+
+    /** WHMCS CSRF token: generate_token() on 9.1, $_SESSION['token'] on older versions. */
+    public static function csrfToken(): string
+    {
+        if (function_exists('generate_token')) {
+            $t = (string) generate_token('plain');
+            if ($t !== '') {
+                return $t;
+            }
+        }
+        return isset($_SESSION['token']) ? (string) $_SESSION['token'] : '';
+    }
+
+    /** Keep the first 3 and last 2 digits of a phone number: 96512345678 becomes 965******78. */
+    public static function maskPhone(string $phone): string
+    {
+        $digits = (string) preg_replace('/\D/', '', $phone);
+        if (strlen($digits) <= 5) {
+            return str_repeat('*', strlen($digits));
+        }
+        return substr($digits, 0, 3) . str_repeat('*', strlen($digits) - 5) . substr($digits, -2);
+    }
+
+    /**
      * AfterModule* hooks: service id from $vars['params']['serviceid'], then the client SMS.
      *
      * @param array<string, mixed> $vars hook vars

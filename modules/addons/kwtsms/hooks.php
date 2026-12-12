@@ -40,6 +40,7 @@ use KwtSMS\WHMCS\CronHelper;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\HookSupport; // helpers of the 1.1.0 hooks
 use KwtSMS\WHMCS\Logger;
+use KwtSMS\WHMCS\PayLinkAction;
 
 /**
  * ClientAdd hook -- fires when a new client account is created.
@@ -248,6 +249,7 @@ add_hook('InvoiceCreated', 1, function (array $vars): void {
             '{invoiceid}'      => $ctx['number'],
             '{invoiceamount}'  => HookSupport::esc($ctx['amount']),
             '{invoiceduedate}' => (string) ($ctx['invoice']->duedate ?? ''),
+            '{paylink}'        => HookSupport::payLink($invoiceId),
         ], $ctx['client']);
     });
 });
@@ -268,6 +270,7 @@ add_hook('InvoicePaymentReminder', 1, function (array $vars): void {
             '{invoiceid}'      => $ctx['number'],
             '{invoiceamount}'  => HookSupport::esc($ctx['amount']),
             '{invoiceduedate}' => (string) ($ctx['invoice']->duedate ?? ''),
+            '{paylink}'        => HookSupport::payLink($invoiceId),
         ], $ctx['client']);
     });
 });
@@ -457,4 +460,29 @@ add_hook('CancellationRequest', 1, function (array $vars): void {
  */
 add_hook('DailyCronJob', 1, function (array $vars): void {
     CronHelper::syncGateway();
+});
+
+/**
+ * AdminInvoicesControlsOutput -- "Pay link" box (copy the link, send it by SMS) on the admin invoice page.
+ * Shown for Unpaid invoices only and only when the gateway is enabled. $vars: invoiceid, userid, status.
+ * The returned HTML has no <form> (the controls area can sit inside one); the Send button posts with fetch.
+ */
+add_hook('AdminInvoicesControlsOutput', 1, function (array $vars): string {
+    $html = '';
+    HookSupport::guard('hook:AdminInvoicesControlsOutput', function () use ($vars, &$html): void {
+        $invoiceId = (int) ($vars['invoiceid'] ?? 0);
+        if ($invoiceId <= 0 || GatewayManager::get('gateway_enabled') !== '1') {
+            return;
+        }
+        $status = (string) (\WHMCS\Database\Capsule::table('tblinvoices')->where('id', $invoiceId)->value('status') ?? '');
+        $adminId = (int) ($_SESSION['adminid'] ?? 0);
+        $html = PayLinkAction::box(
+            $invoiceId,
+            $status,
+            HookSupport::csrfToken(),
+            'addonmodules.php?module=kwtsms&ajax=paylink_send',
+            PayLinkAction::lang(PayLinkAction::adminLanguage($adminId))
+        );
+    });
+    return $html;
 });

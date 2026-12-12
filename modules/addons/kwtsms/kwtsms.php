@@ -183,13 +183,7 @@ function kwtsms_deactivate(): array
  */
 function kwtsms_csrf_token(): string
 {
-    if (function_exists('generate_token')) {
-        $t = (string) generate_token('plain');
-        if ($t !== '') {
-            return $t;
-        }
-    }
-    return isset($_SESSION['token']) ? (string) $_SESSION['token'] : '';
+    return \KwtSMS\WHMCS\HookSupport::csrfToken();
 }
 
 function kwtsms_output(array $vars): void

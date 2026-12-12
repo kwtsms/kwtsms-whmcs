@@ -118,4 +118,16 @@ $_ADDONLANG = [
     'evt_admin_ticket_open'    => 'تذكرة دعم جديدة (تنبيه الإدارة)',
     'evt_admin_cancellation'   => 'طلب إلغاء (تنبيه الإدارة)',
     'evt_admin_invoice_paid'   => 'دفع فاتورة (تنبيه الإدارة)',
+    'evt_invoice_paylink'      => 'رابط دفع الفاتورة',
+    // pay link box on the admin invoice page
+    'dir'                      => 'rtl',
+    'paylink_title'            => 'رابط الدفع',
+    'paylink_copy'             => 'نسخ',
+    'paylink_copied'           => 'تم النسخ.',
+    'paylink_send'             => 'أرسل برسالة SMS',
+    'paylink_sending'          => 'جاري الإرسال...',
+    'paylink_sent'             => 'تم إرسال الرسالة إلى',
+    'paylink_test'             => 'إرسال تجريبي (الإرسال التجريبي) إلى',
+    'paylink_msgid'            => 'رقم الرسالة',
+    'paylink_failed'           => 'لم تُرسل:',
 ];

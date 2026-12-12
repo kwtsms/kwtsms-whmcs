@@ -38,8 +38,8 @@ class GatewayManager
      * moved here from kwtsms_config() so hooks can read it without the module file.
      */
     // 1.0.1 (WHMCS 9.1 token fix)
-    // 1.1.0: 13 new SMS events and kwtsms_upgrade().
-    public const VERSION = '1.1.0';
+    // 1.2.0: {paylink} placeholder, invoice_paylink template, pay link box on the admin invoice page.
+    public const VERSION = '1.2.0';
 
     /**
      * Product token passed as the kwtsms-php app_name (User-Agent): "kwtsms-whmcs/<VERSION>".

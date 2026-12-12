@@ -25,12 +25,25 @@ free API testing and credits that do not expire.
   suspended, unsuspended and terminated, ticket reply, domain registered and domain renewed.
 - SMS alerts to admins on: new order, new support ticket, cancellation request, invoice paid.
 - Each event has its own switch and an English and an Arabic template with placeholders; Arabic clients get the Arabic text.
+- `{paylink}` placeholder for the invoice created and payment reminder texts: the client-area invoice link, or the
+  function `kwt_paylink_url($invoiceId)` when your site has a file `includes/kwt_paylink.php` (WHMCS root) that defines it.
+- Pay link template (`invoice_paylink`), sent from the "Pay link" box on an Unpaid invoice's admin page (Copy, Send by SMS).
 
 **Admin**
 - Gateway management: login, balance, Sender ID choice, coverage sync.
 - Test SMS through the full send pipeline, with the result shown on the page.
 - Send log, attempt log (security events) and debug log.
 - Test mode: messages are queued on kwtSMS and not delivered.
+
+**Send a pay link from your own code**
+
+```php
+$r = \KwtSMS\WHMCS\HookSupport::sendInvoicePayLink($invoiceId);
+// ['ok' => bool, 'msgid' => ?string, 'error' => ?string, 'phone' => '965******78' (masked), 'text' => sent text, 'test_mode' => bool]
+```
+
+Only Unpaid invoices are sent. The client's language picks the English or Arabic `invoice_paylink` template, and the
+gateway settings, Sender ID, test mode and SMS log apply as for every other message.
 
 ## Requirements
 
