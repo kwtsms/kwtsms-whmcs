@@ -238,7 +238,7 @@ class PayLinkTest extends TestCase
         $this->assertSame('', PayLinkAction::box(5, 'Cancelled', 'tok', 'x', $lang));
         $html = PayLinkAction::box(5, 'Unpaid', 'tok"><b>', 'addonmodules.php?module=kwtsms&ajax=paylink_send', $lang);
         $this->assertStringNotContainsString('<form', $html);
-        $this->assertStringContainsString('value="https://', $html);
+        $this->assertMatchesRegularExpression('#<code id="kwt-paylink-5-url"[^>]*>https://[^<]+</code>#', $html);
         $this->assertStringNotContainsString('tok"><b>', $html, 'token is escaped inside the script');
         $this->assertStringContainsString('Send pay link by SMS', $html);
         $ar = PayLinkAction::box(5, 'Unpaid', 'tok', 'x', PayLinkAction::lang('Arabic'));
