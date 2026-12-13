@@ -438,11 +438,59 @@ def upgrade(pw_file, e):
     check('upgrade: WHMCS records the new module version', bool(want) and v == want, 'version %s, expected %s' % (v, want))
 
 
+
+def roles(pw_file, e):
+    """Settings > Access (1.2.1): send and change role lists, checked on the server. Sends no SMS: the allowed
+    send calls use a bad phone or a missing invoice, so they pass the role check and stop before any send.
+    Runs after setup (run.sh --roles)."""
+    r = srv('mkrole')
+    rid, aid = str(r['roleid']), str(r['adminid'])
+    refused = lambda a: 'not allowed' in str(a.get('error', ''))
+    b = admin_login(pw_file)
+    page = b.get(ML + '&tab=settings')
+    check('roles: role 1 sees the Access card with both lists', 'kwt-role-send' in page and 'kwt-role-change' in page
+          and 'E2E Desk' in page and 'Read-only:' not in page)
+    cid = str(srv('addclient', 'roles-%d@example.com' % int(time.time()))['clientid'])
+    inv = str(srv('rawinvoice', cid)['invoiceid'])
+    check('roles: role 1 gets the pay link box', 'kwt-paylink-' + inv in b.get('/admin/invoices.php?action=edit&id=' + inv))
+    srv('adminrole', aid, rid)
+    page = b.get(ML + '&tab=settings')
+    check('roles: desk role sees a read-only page', 'Read-only:' in page and 'data-kwt-need="change"' in page)
+    before = srv('settings')
+    check('roles: desk role cannot save settings', refused(module_ajax(b, 'gateway_action', {'action': 'save_settings', 'test_mode': '0'})))
+    check('roles: desk role cannot log the gateway out', refused(module_ajax(b, 'gateway_action', {'action': 'logout'})))
+    check('roles: desk role cannot add itself to the lists',
+          refused(module_ajax(b, 'gateway_action', {'action': 'save_access', 'send_roles': rid, 'change_roles': rid})))
+    check('roles: desk role cannot clear the SMS log', refused(module_ajax(b, 'clear_log', {'log': 'sms'})))
+    check('roles: desk role cannot refresh (in no list)', refused(module_ajax(b, 'gateway_action', {'action': 'reload'})))
+    check('roles: desk role cannot send a test SMS', refused(module_ajax(b, 'test_sms', {'phone': 'abc'})))
+    check('roles: desk role cannot send a pay link', refused(module_ajax(b, 'paylink_send', {'invoiceid': inv})))
+    check('roles: desk role gets no pay link box', 'kwt-paylink-' + inv not in b.get('/admin/invoices.php?action=edit&id=' + inv))
+    after = srv('settings')
+    check('roles: refused calls changed nothing', before == after and 'access_change_roles' not in after, str(after.get('test_mode')))
+    srv('setting', 'access_send_roles', '1,' + rid)
+    a = module_ajax(b, 'test_sms', {'phone': 'abc'})
+    check('roles: send list lets the desk role use Send Test SMS', not refused(a) and not a.get('success'), str(a.get('error', ''))[:60])
+    a = module_ajax(b, 'paylink_send', {'invoiceid': '999999'})
+    check('roles: send list lets the desk role use the pay link', not refused(a) and not a.get('success'), str(a.get('error', ''))[:60])
+    a = module_ajax(b, 'gateway_action', {'action': 'reload'})
+    check('roles: send list may refresh balance and sender IDs', not refused(a), str(a.get('error', ''))[:60])
+    check('roles: send list still cannot change settings', refused(module_ajax(b, 'gateway_action', {'action': 'save_settings', 'test_mode': '0'})))
+    a = json.loads(b.post(ML + '&ajax=clear_log', {'log': 'sms', 'token': 'bad'}))
+    check('roles: a call without the page token is refused first', a.get('error') == 'Invalid token.', str(a.get('error')))
+    srv('adminrole', aid, '1')
+    a = module_ajax(b, 'gateway_action', {'action': 'save_access', 'send_roles': '1', 'change_roles': ''})
+    check('roles: role 1 saves the lists and keeps its own change role', a.get('success') and a.get('send_roles') == [1]
+          and a.get('change_roles') == [1], json.dumps(a)[:80])
+    check('roles: no SMS was sent', not [x for x in rows_since(0) if x['result'] == 'OK'])
+    finish()
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'):
         print(__doc__)
         sys.exit(0)
-    if len(sys.argv) != 4 or sys.argv[1] not in ('setup', 'setup_old', 'snapshot', 'upgrade', 'events'):
-        print('usage: admin.py setup|setup_old|snapshot|upgrade|events <admin_pass_file> <env_file>')
+    if len(sys.argv) != 4 or sys.argv[1] not in ('setup', 'setup_old', 'snapshot', 'upgrade', 'events', 'roles'):
+        print('usage: admin.py setup|setup_old|snapshot|upgrade|events|roles <admin_pass_file> <env_file>')
         sys.exit(2)
     globals()[sys.argv[1]](sys.argv[2], env(sys.argv[3]))

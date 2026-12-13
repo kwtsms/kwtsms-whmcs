@@ -15,7 +15,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--keep] WHMCS_ZIP ENV_FILE
+Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--roles] [--keep] WHMCS_ZIP ENV_FILE
 
 Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localhost:8080).
 
@@ -27,6 +27,8 @@ Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localh
                            KWTSMS_TEST_NUMBER  the only number allowed to receive (test=1 sends only)
   --upgrade-from VERSION install that GitHub release (e.g. 1.0.0) first, configure it, then upgrade to this
                          checkout and check the settings survived
+  --roles                instead of the event cases: Settings > Access (send and change role lists) with a
+                         second admin role; sends no SMS
   --keep                 leave the stack running afterwards (default: docker compose down -v)
   -h, --help             this help; does nothing else
 
@@ -37,12 +39,13 @@ Exit code 0 = every case passed.
 EOF
 }
 
-UPGRADE_FROM=""; KEEP=0; ARGS=()
+UPGRADE_FROM=""; KEEP=0; ROLES=0; ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --upgrade-from) UPGRADE_FROM="${2:?version}"; shift 2 ;;
     --keep) KEEP=1; shift ;;
+    --roles) ROLES=1; shift ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -151,5 +154,10 @@ PYEOF
   else echo "FAIL upgrade: settings changed"; exit 1; fi
 fi
 
-step "events"
-python3 "$HERE/admin.py" events "$WORK/admin.pass" "$ENV_FILE"
+if [ "$ROLES" = 1 ]; then
+  step "roles (Settings > Access, no SMS)"
+  python3 "$HERE/admin.py" roles "$WORK/admin.pass" "$ENV_FILE"
+else
+  step "events"
+  python3 "$HERE/admin.py" events "$WORK/admin.pass" "$ENV_FILE"
+fi

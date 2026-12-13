@@ -47,6 +47,9 @@ class PayLinkTest extends TestCase
             'tblclients' => [['id' => 2, 'firstname' => 'Ali', 'lastname' => 'Test', 'phonenumber' => '96511122233',
                 'currency' => 1, 'language' => $language]],
             'tblcurrencies' => [['id' => 1, 'code' => 'KWD', 'prefix' => 'KD ', 'suffix' => '']],
+            // admin 1 is a Full Administrator (role 1), admin 7 a desk role (5): Settings > Access
+            'tbladmins' => [['id' => 1, 'roleid' => 1], ['id' => 7, 'roleid' => 5]],
+            'tbladminroles' => [['id' => 1], ['id' => 5]],
         ];
     }
 
@@ -243,6 +246,10 @@ class PayLinkTest extends TestCase
         $this->assertSame('Invalid token.', PayLinkAction::handle(['invoiceid' => 5, 'token' => 'bad'], 'tok', 1, $send)['error']);
         $this->assertSame('Invalid token.', PayLinkAction::handle(['invoiceid' => 5, 'token' => ''], '', 1, $send)['error']);
         $this->assertSame('Not allowed.', PayLinkAction::handle(['invoiceid' => 5, 'token' => 'tok'], 'tok', 0, $send)['error']);
+        // role 5 is not in the send list (default: role 1 only); once added it may send
+        $this->assertStringContainsString('not allowed', PayLinkAction::handle(['invoiceid' => 5, 'token' => 'tok'], 'tok', 7, $send)['error']);
+        Capsule::$rows['tbladdonmodules']['access_send_roles'] = '1,5';
+        $this->assertTrue(PayLinkAction::handle(['invoiceid' => 5, 'token' => 'tok'], 'tok', 7, $send)['success']);
         Capsule::$records['tblinvoices'][0]['status'] = 'Paid';
         $r = PayLinkAction::handle(['invoiceid' => 5, 'token' => 'tok'], 'tok', 1, $send);
         $this->assertFalse($r['success']);

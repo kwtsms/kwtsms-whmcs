@@ -476,6 +476,10 @@ add_hook('AdminInvoicesControlsOutput', 1, function (array $vars): string {
         }
         $status = (string) (\WHMCS\Database\Capsule::table('tblinvoices')->where('id', $invoiceId)->value('status') ?? '');
         $adminId = (int) ($_SESSION['adminid'] ?? 0);
+        // Only the send roles (Settings > Access) get the box; the endpoint checks again.
+        if (!\KwtSMS\WHMCS\Access::can(\KwtSMS\WHMCS\Access::SEND, $adminId)) {
+            return;
+        }
         $html = PayLinkAction::box(
             $invoiceId,
             $status,

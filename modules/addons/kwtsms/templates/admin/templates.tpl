@@ -25,7 +25,7 @@ foreach ($events as $key => $meta) {
     admin alerts go to the admin phones and are switched on in the Integrations tab as well.
 </div>
 
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">SMS Templates</div>
     <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
         Customize the SMS text for each event. Use <code style="background:var(--kwt-line-soft);padding:2px 5px;border-radius:3px;font-size:12px">{placeholders}</code> to insert dynamic values.

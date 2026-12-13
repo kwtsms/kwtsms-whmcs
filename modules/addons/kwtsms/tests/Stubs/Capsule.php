@@ -97,6 +97,12 @@ if (!class_exists(Capsule::class)) {
                     }
                     return true;
                 }
+                // updateOrInsert() for GatewayManager::set() (Access::save tests).
+                public function updateOrInsert(array $keys, array $values): bool
+                {
+                    Capsule::$rows[$this->table][(string) ($keys['setting'] ?? '')] = $values['value'] ?? null;
+                    return true;
+                }
             };
         }
     }

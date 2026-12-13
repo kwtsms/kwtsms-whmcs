@@ -69,6 +69,10 @@ gateway settings, Sender ID, test mode and SMS log apply as for every other mess
 Test mode messages are not delivered, but their credits are held until you delete them from the Sending Queue in your
 kwtSMS account.
 
+**Access** (in Settings): choose which admin roles can send (test SMS, pay link SMS) and which can change settings,
+templates and notifications or clear logs. Both start with Full Administrator only. Other roles that can open the
+addon see read-only pages.
+
 ## Arabic
 
 The addon screens and the SMS templates come in English and Arabic. Arabic SMS are sent as Unicode: one SMS page holds

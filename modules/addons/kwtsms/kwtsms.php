@@ -25,6 +25,7 @@ if (!defined('WHMCS')) {
 }
 
 use WHMCS\Database\Capsule;
+use KwtSMS\WHMCS\Access;
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\Logger;
@@ -186,6 +187,24 @@ function kwtsms_csrf_token(): string
     return \KwtSMS\WHMCS\HookSupport::csrfToken();
 }
 
+/**
+ * Admin roles of this WHMCS (id => name) for the Access card; empty when the table cannot be read.
+ *
+ * @return array<int, string>
+ */
+function kwtsms_admin_roles(): array
+{
+    try {
+        $roles = [];
+        foreach (Capsule::table('tbladminroles')->orderBy('id')->get(['id', 'name'])->toArray() as $row) {
+            $roles[(int) $row->id] = (string) $row->name;
+        }
+        return $roles;
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
+
 function kwtsms_output(array $vars): void
 {
     $moduleLink = $vars['modulelink'];
@@ -243,6 +262,12 @@ function kwtsms_output(array $vars): void
         ),
         // token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token']
         'whmcs_token'          => kwtsms_csrf_token(),
+        // Settings > Access: what this admin's role may do; the pages go read-only to match the server checks.
+        'can_send'             => Access::can(Access::SEND),
+        'can_change'           => Access::can(Access::CHANGE),
+        'access_send_roles'    => Access::roles(Access::SEND),
+        'access_change_roles'  => Access::roles(Access::CHANGE),
+        'admin_roles'          => kwtsms_admin_roles(),
     ];
 
     $tplPath = __DIR__ . '/templates/admin/' . $tab . '.tpl';

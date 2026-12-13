@@ -27,6 +27,12 @@ if ($expected === '' || !hash_equals($expected, $token)) {
     exit;
 }
 
+// Role check (Settings > Access).
+if (!\KwtSMS\WHMCS\Access::can(\KwtSMS\WHMCS\Access::CHANGE)) {
+    echo json_encode(\KwtSMS\WHMCS\Access::refused());
+    exit;
+}
+
 $logTable = (string) ($_POST['log'] ?? '');
 $allowed  = ['mod_kwtsms_log', 'mod_kwtsms_attempts', 'mod_kwtsms_debug_log'];
 

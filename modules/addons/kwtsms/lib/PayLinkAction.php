@@ -22,7 +22,7 @@ use WHMCS\Database\Capsule;
 class PayLinkAction
 {
     /**
-     * Endpoint logic. Order: admin session, CSRF token, then the helper (which refuses anything but Unpaid).
+     * Endpoint logic. Order: admin session, CSRF token, role (Settings > Access), then the helper (which refuses anything but Unpaid).
      * A logActivity line is written for each sent SMS.
      *
      * @param array<string, mixed> $post $_POST
@@ -37,6 +37,10 @@ class PayLinkAction
         $token = (string) ($post['token'] ?? '');
         if ($expectedToken === '' || !hash_equals($expectedToken, $token)) {
             return ['success' => false, 'error' => 'Invalid token.'];
+        }
+        // Role check (Settings > Access): only the send roles may text a client.
+        if (!Access::can(Access::SEND, $adminId)) {
+            return Access::refused();
         }
         $invoiceId = (int) ($post['invoiceid'] ?? 0);
         $r = HookSupport::sendInvoicePayLink($invoiceId, $send);

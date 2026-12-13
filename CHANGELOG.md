@@ -4,6 +4,10 @@
 
 ## [1.2.1]
 
+### Added
+- Settings > Access: choose which admin roles can send SMS and which can change settings. Other roles see read-only
+  pages. After the update only Full Administrator can do both until you add other roles.
+
 ### Changed
 - Pay link box on the invoice page: new look.
 - Pay link SMS: shorter default text.
