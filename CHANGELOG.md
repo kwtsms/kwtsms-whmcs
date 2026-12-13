@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.2.3]
+
+### Changed
+- Help tab: the FAQ link opens the public kwtSMS FAQ page.
+
 ## [1.2.2]
 
 ### Added
