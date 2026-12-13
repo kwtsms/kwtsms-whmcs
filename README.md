@@ -5,7 +5,7 @@
 
 # kwtSMS for WHMCS
 
-[![WHMCS](https://img.shields.io/badge/WHMCS-8.12%2B-4a9ed6)](https://marketplace.whmcs.com)
+[![WHMCS](https://img.shields.io/badge/WHMCS-9.0%2B-4a9ed6)](https://marketplace.whmcs.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://php.net)
 [![Release](https://img.shields.io/github/v/release/kwtsms/kwtsms-whmcs)](https://github.com/kwtsms/kwtsms-whmcs/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/license/mit)
@@ -47,7 +47,7 @@ gateway settings, Sender ID, test mode and SMS log apply as for every other mess
 
 ## Requirements
 
-- WHMCS 8.12.x, 8.13.x, 9.0.x or 9.1.x, PHP 8.2 or 8.3 with `allow_url_fopen` on.
+- WHMCS 9.0.x or 9.1.x (tested on 9.0.2 and 9.1.0), PHP 8.2 or 8.3 with `allow_url_fopen` on.
 - International phone number input enabled in WHMCS settings.
 - A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=whmcs&utm_medium=readme&utm_campaign=integrations
 
