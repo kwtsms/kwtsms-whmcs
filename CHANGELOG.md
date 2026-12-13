@@ -4,29 +4,15 @@
 
 ## [1.2.3]
 
-### Changed
-- Help tab: the FAQ link opens the public kwtSMS FAQ page.
-
-## [1.2.2]
-
 ### Added
+- Pay link: `{paylink}` placeholder for the invoice created and payment reminder SMS, a Pay link SMS template (English and Arabic), and a "Pay link" box on the admin page of an Unpaid invoice to copy the link or send it to the client by SMS.
 - Settings > Access: choose which admin roles can send SMS and which can change settings. Other roles see read-only
   pages. After the update only Full Administrator can do both until you add other roles.
-
-## [1.2.1]
-
-### Changed
-- Pay link box on the invoice page: new look.
-- Pay link SMS: shorter default text.
-
-## [1.2.0]
-
-### Added
-- `{paylink}` placeholder for the invoice created and payment reminder SMS: a payment link for the invoice, the client-area invoice page by default.
-- Pay link SMS template (English and Arabic), editable in the Templates tab.
-- "Pay link" box on the admin page of an Unpaid invoice: copy the link or send it to the client by SMS.
 - Helper for developers: `HookSupport::sendInvoicePayLink($invoiceId)`.
 - Upgrades add the new template and keep the texts you saved.
+
+### Changed
+- Help tab: the FAQ link opens the public kwtSMS FAQ page.
 
 ## [1.1.0] - 2026-12-12
 
