@@ -25,7 +25,7 @@ foreach ($events as $key => $meta) {
     admin alerts go to the admin phones and are switched on in the Integrations tab as well.
 </div>
 
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">SMS Templates</div>
     <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
         Customize the SMS text for each event. Use <code style="background:var(--kwt-line-soft);padding:2px 5px;border-radius:3px;font-size:12px">{placeholders}</code> to insert dynamic values.
@@ -81,6 +81,7 @@ foreach ($events as $key => $meta) {
             <tr><td><code class="kwt-ph">{invoiceid}</code></td><td>Invoice number</td><td>Invoice Paid</td></tr>
             <tr><td><code class="kwt-ph">{invoiceamount}</code></td><td>Invoice total with currency symbol</td><td>Invoice Paid</td></tr>
             <tr><td><code class="kwt-ph">{invoiceduedate}</code></td><td>Invoice due date</td><td>Invoice Paid</td></tr>
+            <tr><td><code class="kwt-ph">{paylink}</code></td><td>Link to pay the invoice (the invoice page when the site has no pay link)</td><td>Invoice Created, Invoice Payment Reminder, Invoice Pay Link</td></tr>
             <tr><td><code class="kwt-ph">{orderid}</code></td><td>Order ID</td><td>New Order (Admin), Order Confirmation</td></tr>
             <?php /* reference rows for the 1.1.0 placeholders */ ?>
             <tr><td><code class="kwt-ph">{ordertotal}</code></td><td>Order total with currency symbol</td><td>Order Confirmation</td></tr>

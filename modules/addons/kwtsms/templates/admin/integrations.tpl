@@ -4,7 +4,7 @@
 <div class="kwt-wrap">
 <?php include __DIR__ . '/_nav.php'; ?>
 
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">Admin Notifications</div>
     <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
         Configure which WHMCS events trigger SMS alerts to your admin phone numbers.
@@ -82,7 +82,7 @@
 </div>
 
 <?php /* Phase 2 preview card replaced; client events are live in 1.1.0 and switched in the Templates tab */ ?>
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">Client Notifications</div>
     <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">
         Client SMS events (invoice created, payment reminder, order confirmation, service, ticket reply, domain)

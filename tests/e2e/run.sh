@@ -15,7 +15,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--keep] WHMCS_ZIP ENV_FILE
+Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--roles] [--keep] WHMCS_ZIP ENV_FILE
 
 Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localhost:8080).
 
@@ -27,6 +27,8 @@ Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localh
                            KWTSMS_TEST_NUMBER  the only number allowed to receive (test=1 sends only)
   --upgrade-from VERSION install that GitHub release (e.g. 1.0.0) first, configure it, then upgrade to this
                          checkout and check the settings survived
+  --roles                instead of the event cases: Settings > Access (send and change role lists) with a
+                         second admin role; sends no SMS
   --keep                 leave the stack running afterwards (default: docker compose down -v)
   -h, --help             this help; does nothing else
 
@@ -37,12 +39,13 @@ Exit code 0 = every case passed.
 EOF
 }
 
-UPGRADE_FROM=""; KEEP=0; ARGS=()
+UPGRADE_FROM=""; KEEP=0; ROLES=0; ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --upgrade-from) UPGRADE_FROM="${2:?version}"; shift 2 ;;
     --keep) KEEP=1; shift ;;
+    --roles) ROLES=1; shift ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -138,12 +141,16 @@ if [ -n "$UPGRADE_FROM" ]; then
   # settings may appear but every new client toggle (evt_*) and admin gate (admin_evt_*) must be "0", so an
   # upgraded live site sends nothing new until an admin switches it on. The old text diff failed on the JSON comma
   # of a now not-last key. Boss 3166, #1153.
-  if python3 - "$WORK/settings.before" "$WORK/settings.after" <<'PYEOF'
-import json, sys
+  # Events marked always_on (the pay link SMS) are sent only when an admin presses Send or a script asks, never by
+  # a WHMCS hook, so their toggle may arrive on without the site sending anything new.
+  if python3 - "$WORK/settings.before" "$WORK/settings.after" "$WORK/module/lib/Events.php" <<'PYEOF'
+import json, re, sys
 b, a = (json.load(open(p)) for p in sys.argv[1:3])
+src = open(sys.argv[3], encoding="utf-8").read()
+always = {"evt_" + m.group(1) for m in re.finditer(r"'(\w+)' => \[(.*?)\n\s*\],", src, re.S) if "'always_on' => true" in m.group(2)}
 changed = sorted(k for k in b if a.get(k) != b[k])
 new = sorted(set(a) - set(b))
-on = [k for k in new if (k.startswith("admin_evt_") or (k.startswith("evt_") and not k.startswith("evt_admin_"))) and a[k] != "0"]
+on = [k for k in new if (k.startswith("admin_evt_") or (k.startswith("evt_") and not k.startswith("evt_admin_"))) and a[k] != "0" and k not in always]
 print("existing settings changed: %s; new settings: %d; new switched on: %s" % (changed or "none", len(new), on or "none"))
 sys.exit(1 if changed or on else 0)
 PYEOF
@@ -151,5 +158,10 @@ PYEOF
   else echo "FAIL upgrade: settings changed"; exit 1; fi
 fi
 
-step "events"
-python3 "$HERE/admin.py" events "$WORK/admin.pass" "$ENV_FILE"
+if [ "$ROLES" = 1 ]; then
+  step "roles (Settings > Access, no SMS)"
+  python3 "$HERE/admin.py" roles "$WORK/admin.pass" "$ENV_FILE"
+else
+  step "events"
+  python3 "$HERE/admin.py" events "$WORK/admin.pass" "$ENV_FILE"
+fi

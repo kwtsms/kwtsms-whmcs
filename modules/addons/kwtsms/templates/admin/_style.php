@@ -96,4 +96,6 @@ code.kwt-ph{background:var(--kwt-primary-wash);color:var(--kwt-primary-deep);pad
 .kwt-row{display:flex;gap:20px;flex-wrap:wrap}
 .kwt-col{flex:1;min-width:220px}
 @media(max-width:640px){.kwt-stat-grid{grid-template-columns:1fr 1fr}.kwt-tabbar a{padding:8px 12px;font-size:10px}}
+/* read-only roles (Settings > Access): disabled controls look disabled */
+.btn-kwt-outline:disabled,.btn-kwt-danger:disabled,.kwt-switch input:disabled+.kwt-slider{opacity:.5;cursor:not-allowed}
 </style>

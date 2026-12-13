@@ -17,7 +17,7 @@ if ($senderids_cache !== '') {
 <div class="kwt-col" style="max-width:620px">
 
 <!-- Gateway Credentials -->
-<div class="kwt-card" id="kwt-cred-card">
+<div class="kwt-card" id="kwt-cred-card" data-kwt-need="change">
     <div class="kwt-card-title">Gateway Credentials</div>
     <?php if (!$isConfigured): ?>
     <!-- Login form -->
@@ -65,7 +65,7 @@ if ($senderids_cache !== '') {
 </div>
 
 <!-- SMS Settings -->
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">SMS Settings</div>
 
     <div class="kwt-form-group">
@@ -124,7 +124,7 @@ if ($senderids_cache !== '') {
 </div>
 
 <!-- Admin Alerts -->
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">Admin Alert Settings</div>
 
     <div class="kwt-form-group">
@@ -152,7 +152,7 @@ if ($senderids_cache !== '') {
 </div>
 
 <!-- Debug Settings -->
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="change">
     <div class="kwt-card-title">Debug Settings</div>
     <div class="kwt-toggle-row">
         <label class="kwt-switch">
@@ -170,11 +170,36 @@ if ($senderids_cache !== '') {
     </div>
 </div>
 
+<!-- Access: which admin roles may send and which may change (Access class, gateway_action save_access) -->
+<div class="kwt-card" data-kwt-need="change">
+    <div class="kwt-card-title">Access</div>
+    <p style="font-size:13px;margin:0 0 12px">WHMCS Access Control decides who sees kwtSMS. Here you choose what each role may do. Other roles see read-only pages.</p>
+    <?php if ($admin_roles === []): ?>
+    <p style="font-size:13px">Admin roles could not be read.</p>
+    <?php else: ?>
+    <div class="kwt-form-group">
+        <label>Roles that can send (test SMS, pay link SMS)</label>
+        <?php foreach ($admin_roles as $rid => $rname): ?>
+        <label style="display:block;font-weight:normal"><input type="checkbox" class="kwt-role-send" value="<?= (int) $rid ?>" <?= in_array((int) $rid, $access_send_roles, true) ? 'checked' : '' ?>> <?= htmlspecialchars($rname) ?></label>
+        <?php endforeach; ?>
+    </div>
+    <div class="kwt-form-group">
+        <label>Roles that can change settings (gateway, sender ID, templates, notifications, access, clear logs)</label>
+        <?php foreach ($admin_roles as $rid => $rname): ?>
+        <label style="display:block;font-weight:normal"><input type="checkbox" class="kwt-role-change" value="<?= (int) $rid ?>" <?= in_array((int) $rid, $access_change_roles, true) ? 'checked' : '' ?>> <?= htmlspecialchars($rname) ?></label>
+        <?php endforeach; ?>
+        <p style="font-size:12px;margin:6px 0 0">Your own role always stays in this list.</p>
+    </div>
+    <button class="btn-kwt" onclick="kwtSaveAccess()">Save Access</button>
+    <?php endif; ?>
+    <div id="kwt-access-msg" class="kwt-msg"></div>
+</div>
+
 </div><!-- .kwt-col -->
 
 <!-- Test SMS sidebar -->
 <div class="kwt-col" style="max-width:320px">
-<div class="kwt-card">
+<div class="kwt-card" data-kwt-need="send">
     <div class="kwt-card-title">Send Test SMS</div>
     <?php if (!$isConfigured): ?>
     <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">Configure gateway credentials first.</p>
@@ -319,6 +344,23 @@ window.kwtSaveDebugSettings = async function() {
         showMsg('kwt-debug-msg', d.success ? 'Settings saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
     } catch(e) {
         showMsg('kwt-debug-msg', 'Request failed.', 'danger');
+    }
+};
+
+// Settings > Access: role ids as "1,5"; the answer holds the lists as saved (own role kept in change).
+window.kwtSaveAccess = async function() {
+    const ids = function (cls) {
+        return Array.from(document.querySelectorAll('.' + cls + ':checked')).map(function (el) { return el.value; }).join(',');
+    };
+    try {
+        const d = await post(kwtAjax, {action: 'save_access', send_roles: ids('kwt-role-send'), change_roles: ids('kwt-role-change')});
+        if (d.success) {
+            document.querySelectorAll('.kwt-role-send').forEach(function (el) { el.checked = d.send_roles.indexOf(parseInt(el.value, 10)) !== -1; });
+            document.querySelectorAll('.kwt-role-change').forEach(function (el) { el.checked = d.change_roles.indexOf(parseInt(el.value, 10)) !== -1; });
+        }
+        showMsg('kwt-access-msg', d.success ? 'Access saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+    } catch(e) {
+        showMsg('kwt-access-msg', 'Request failed.', 'danger');
     }
 };
 

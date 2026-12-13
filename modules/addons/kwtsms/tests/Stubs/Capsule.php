@@ -20,38 +20,87 @@ if (!class_exists(Capsule::class)) {
         /** @var array<string, array<string, string>> */
         public static array $rows = [];
 
+        /** @var array<string, list<array<string, mixed>>> table => list of rows, for first() and value() by column */
+        public static array $records = [];
+
         public static function table(string $table): object
         {
             return new class ($table) {
                 private string $setting = '';
+                /** @var array<string, mixed> */
+                private array $conds = [];
 
                 public function __construct(private string $table)
                 {
                 }
 
-                public function where(string $col, mixed $val): self
+                public function where(string $col, mixed $val, mixed $third = null): self
                 {
+                    if (func_num_args() === 3) {
+                        // where(col, '>=', value): kept as [operator, value] for first().
+                        $this->conds[$col] = [(string) $val, $third];
+                        return $this;
+                    }
                     if ($col === 'setting') {
                         $this->setting = (string) $val;
                     }
+                    $this->conds[$col] = $val;
                     return $this;
+                }
+
+                /** @param list<string> $cols */
+                public function first(array $cols = []): ?object
+                {
+                    foreach (Capsule::$records[$this->table] ?? [] as $row) {
+                        foreach ($this->conds as $c => $v) {
+                            if (!array_key_exists($c, $row)) {
+                                continue 2;
+                            }
+                            if (is_array($v)) {
+                                if ($v[0] === '>=' && strcmp((string) $row[$c], (string) $v[1]) >= 0) {
+                                    continue;
+                                }
+                                continue 2;
+                            }
+                            if ((string) $row[$c] !== (string) $v) {
+                                continue 2;
+                            }
+                        }
+                        return (object) $row;
+                    }
+                    return null;
                 }
 
                 public function value(string $col): ?string
                 {
+                    if (isset(Capsule::$records[$this->table])) {
+                        $row = $this->first();
+                        return $row !== null && isset($row->$col) ? (string) $row->$col : null;
+                    }
                     return Capsule::$rows[$this->table][$this->setting] ?? null;
                 }
 
                 // exists() and insert() for Events::upgrade() tests.
                 public function exists(): bool
                 {
+                    if (isset(Capsule::$records[$this->table])) {
+                        return $this->first() !== null;
+                    }
                     return isset(Capsule::$rows[$this->table][$this->setting]);
                 }
 
                 /** @param array<string, string> $row module/setting/value */
                 public function insert(array $row): bool
                 {
-                    Capsule::$rows[$this->table][$row['setting']] = $row['value'];
+                    if (isset($row['setting'])) {
+                        Capsule::$rows[$this->table][$row['setting']] = $row['value'];
+                    }
+                    return true;
+                }
+                // updateOrInsert() for GatewayManager::set() (Access::save tests).
+                public function updateOrInsert(array $keys, array $values): bool
+                {
+                    Capsule::$rows[$this->table][(string) ($keys['setting'] ?? '')] = $values['value'] ?? null;
                     return true;
                 }
             };

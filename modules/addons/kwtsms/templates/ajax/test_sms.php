@@ -27,6 +27,12 @@ if ($expected === '' || !hash_equals($expected, $token)) {
     exit;
 }
 
+// Role check (Settings > Access).
+if (!\KwtSMS\WHMCS\Access::can(\KwtSMS\WHMCS\Access::SEND)) {
+    echo json_encode(\KwtSMS\WHMCS\Access::refused());
+    exit;
+}
+
 $phone = trim((string) ($_POST['phone'] ?? ''));
 if ($phone === '') {
     echo json_encode(['success' => false, 'error' => 'Phone number is required.']);

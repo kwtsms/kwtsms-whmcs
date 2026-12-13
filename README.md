@@ -5,7 +5,7 @@
 
 # kwtSMS for WHMCS
 
-[![WHMCS](https://img.shields.io/badge/WHMCS-8.12%2B-4a9ed6)](https://marketplace.whmcs.com)
+[![WHMCS](https://img.shields.io/badge/WHMCS-9.0%2B-4a9ed6)](https://marketplace.whmcs.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://php.net)
 [![Release](https://img.shields.io/github/v/release/kwtsms/kwtsms-whmcs)](https://github.com/kwtsms/kwtsms-whmcs/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/license/mit)
@@ -25,6 +25,9 @@ free API testing and credits that do not expire.
   suspended, unsuspended and terminated, ticket reply, domain registered and domain renewed.
 - SMS alerts to admins on: new order, new support ticket, cancellation request, invoice paid.
 - Each event has its own switch and an English and an Arabic template with placeholders; Arabic clients get the Arabic text.
+- `{paylink}` placeholder for the invoice created and payment reminder texts: the client-area invoice link, or the
+  function `kwt_paylink_url($invoiceId)` when your site has a file `includes/kwt_paylink.php` (WHMCS root) that defines it.
+- Pay link template (`invoice_paylink`), sent from the "Pay link" box on an Unpaid invoice's admin page (Copy, Send by SMS).
 
 **Admin**
 - Gateway management: login, balance, Sender ID choice, coverage sync.
@@ -32,9 +35,19 @@ free API testing and credits that do not expire.
 - Send log, attempt log (security events) and debug log.
 - Test mode: messages are queued on kwtSMS and not delivered.
 
+**Send a pay link from your own code**
+
+```php
+$r = \KwtSMS\WHMCS\HookSupport::sendInvoicePayLink($invoiceId);
+// ['ok' => bool, 'msgid' => ?string, 'error' => ?string, 'phone' => '965******78' (masked), 'text' => sent text, 'test_mode' => bool]
+```
+
+Only Unpaid invoices are sent. The client's language picks the English or Arabic `invoice_paylink` template, and the
+gateway settings, Sender ID, test mode and SMS log apply as for every other message.
+
 ## Requirements
 
-- WHMCS 8.12.x, 8.13.x, 9.0.x or 9.1.x, PHP 8.2 or 8.3 with `allow_url_fopen` on.
+- WHMCS 9.0.x or 9.1.x (tested on 9.0.2 and 9.1.0), PHP 8.2 or 8.3 with `allow_url_fopen` on.
 - International phone number input enabled in WHMCS settings.
 - A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=whmcs&utm_medium=readme&utm_campaign=integrations
 
@@ -55,6 +68,10 @@ free API testing and credits that do not expire.
 
 Test mode messages are not delivered, but their credits are held until you delete them from the Sending Queue in your
 kwtSMS account.
+
+**Access** (in Settings): choose which admin roles can send (test SMS, pay link SMS) and which can change settings,
+templates and notifications or clear logs. Both start with Full Administrator only. Other roles that can open the
+addon see read-only pages.
 
 ## Arabic
 

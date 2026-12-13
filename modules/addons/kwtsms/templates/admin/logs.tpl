@@ -62,7 +62,7 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
             &nbsp;|&nbsp; Page <?= $page ?> of <?= $totalPages ?>
             <?php endif; ?>
         </div>
-        <button class="btn-kwt-danger" onclick="kwtClearLog('<?= $currentTable ?>')">
+        <button class="btn-kwt-danger" data-kwt-need="change" onclick="kwtClearLog('<?= $currentTable ?>')">
             Clear All
         </button>
     </div>

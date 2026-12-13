@@ -16,6 +16,7 @@ if (!defined('WHMCS')) {
     die('This file cannot be accessed directly');
 }
 
+use KwtSMS\WHMCS\Access;
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\Logger;
@@ -32,6 +33,13 @@ if ($expected === '' || !hash_equals($expected, $token)) {
 }
 
 $action = preg_replace('/[^a-z_]/', '', (string) ($_POST['action'] ?? ''));
+
+// Role check: reload only refreshes balance and sender IDs, so the send roles may run it too; everything else changes settings.
+$roleOk = $action === 'reload' ? (Access::can(Access::SEND) || Access::can(Access::CHANGE)) : Access::can(Access::CHANGE);
+if (!$roleOk) {
+    echo json_encode(Access::refused());
+    exit;
+}
 
 switch ($action) {
     case 'login':
@@ -100,6 +108,14 @@ switch ($action) {
             }
         }
         echo json_encode(['success' => true]);
+        break;
+
+    case 'save_access':
+        // Settings > Access: role ids per list; the saving admin's own role always stays in the change list.
+        $send   = Access::save(Access::SEND, (array) ($_POST['send_roles'] ?? []), Access::currentAdminId());
+        $change = Access::save(Access::CHANGE, (array) ($_POST['change_roles'] ?? []), Access::currentAdminId());
+        logActivity('kwtSMS: access roles saved (send ' . implode(',', $send) . ', change ' . implode(',', $change) . ')');
+        echo json_encode(['success' => true, 'send_roles' => $send, 'change_roles' => $change]);
         break;
 
     default:

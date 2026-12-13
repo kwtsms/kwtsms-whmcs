@@ -284,6 +284,28 @@ switch ($cmd) {
         $out = ['result' => $r['result'] ?? '', 'message' => $r['message'] ?? ''];
         break;
 
+    // Settings > Access (1.2.2): a desk role with the same WHMCS permissions as role 1 and add-on access,
+    // so only the add-on's own role lists decide what it may do.
+    case 'mkrole':
+        $rid = (int) Capsule::table('tbladminroles')->insertGetId(e2eFill('tbladminroles', ['name' => 'E2E Desk']));
+        foreach (Capsule::table('tbladminperms')->where('roleid', 1)->pluck('permid') as $perm) {
+            Capsule::table('tbladminperms')->insert(['roleid' => $rid, 'permid' => (int) $perm]);
+        }
+        Capsule::table('tbladdonmodules')->updateOrInsert(['module' => 'kwtsms', 'setting' => 'access'], ['value' => '1,' . $rid]);
+        // WHMCS grants add-on pages from AddonModulesPerms (roleid => [module => name]), not from 'access' alone.
+        $perms = @unserialize((string) Capsule::table('tblconfiguration')->where('setting', 'AddonModulesPerms')->value('value'), ['allowed_classes' => false]);
+        $perms = is_array($perms) ? $perms : [];
+        $perms[$rid]['kwtsms'] = $perms[1]['kwtsms'] ?? 'kwtSMS';
+        Capsule::table('tblconfiguration')->updateOrInsert(['setting' => 'AddonModulesPerms'], ['value' => serialize($perms)]);
+        $out = ['roleid' => $rid, 'adminid' => (int) Capsule::table('tbladmins')->where('username', 'e2eadmin')->value('id')];
+        break;
+
+    case 'adminrole':
+        // adminrole <adminid> <roleid>
+        Capsule::table('tbladmins')->where('id', (int) $argv[2])->update(['roleid' => (int) $argv[3]]);
+        $out = ['roleid' => (int) Capsule::table('tbladmins')->where('id', (int) $argv[2])->value('roleid')];
+        break;
+
     case 'attempts':
         $out = Capsule::table('mod_kwtsms_attempts')->where('id', '>', (int) $argv[2])->orderBy('id')->get()->toArray();
         break;

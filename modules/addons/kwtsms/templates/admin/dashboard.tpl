@@ -87,7 +87,7 @@ try {
 <div class="kwt-card">
     <div class="kwt-card-title">Quick Actions</div>
     <div class="kwt-actions-row">
-        <button class="btn-kwt-outline" id="kwt-btn-sync" onclick="kwtQuickSync()" <?= !$isConfigured ? 'disabled title="Configure gateway first"' : '' ?>>
+        <button class="btn-kwt-outline" id="kwt-btn-sync" data-kwt-need="sync" onclick="kwtQuickSync()" <?= !$isConfigured ? 'disabled title="Configure gateway first"' : '' ?>>
             Sync Now
         </button>
         <?php if ($gateway_enabled === '1'): ?>
