@@ -2,11 +2,13 @@
 
 ## [Unreleased]
 
-## [1.2.1]
+## [1.2.2]
 
 ### Added
 - Settings > Access: choose which admin roles can send SMS and which can change settings. Other roles see read-only
   pages. After the update only Full Administrator can do both until you add other roles.
+
+## [1.2.1]
 
 ### Changed
 - Pay link box on the invoice page: new look.

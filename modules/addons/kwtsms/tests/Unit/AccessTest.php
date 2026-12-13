@@ -3,7 +3,7 @@
 /**
  * FILE:      tests/Unit/AccessTest.php
  * WHAT:      Settings > Access: role lists, checks, no lockout, and that every mutating endpoint checks a role.
- * WHY:       Before 1.2.1 every admin who could open the add-on could log the gateway out, change templates,
+ * WHY:       Before 1.2.2 every admin who could open the add-on could log the gateway out, change templates,
  *            clear logs and send SMS; WHMCS has no finer permission for add-ons.
  * DEPENDS:   tests/Stubs/Capsule.php, lib/Access.php, lib/GatewayManager.php.
  */

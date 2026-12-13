@@ -284,7 +284,7 @@ switch ($cmd) {
         $out = ['result' => $r['result'] ?? '', 'message' => $r['message'] ?? ''];
         break;
 
-    // Settings > Access (1.2.1): a desk role with the same WHMCS permissions as role 1 and add-on access,
+    // Settings > Access (1.2.2): a desk role with the same WHMCS permissions as role 1 and add-on access,
     // so only the add-on's own role lists decide what it may do.
     case 'mkrole':
         $rid = (int) Capsule::table('tbladminroles')->insertGetId(e2eFill('tbladminroles', ['name' => 'E2E Desk']));

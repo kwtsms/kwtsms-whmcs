@@ -440,7 +440,7 @@ def upgrade(pw_file, e):
 
 
 def roles(pw_file, e):
-    """Settings > Access (1.2.1): send and change role lists, checked on the server. Sends no SMS: the allowed
+    """Settings > Access (1.2.2): send and change role lists, checked on the server. Sends no SMS: the allowed
     send calls use an empty phone or a missing invoice, so they pass the role check and stop before any send.
     Runs after setup (run.sh --roles)."""
     r = srv('mkrole')

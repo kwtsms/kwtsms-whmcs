@@ -39,7 +39,8 @@ class GatewayManager
      */
     // 1.0.1 (WHMCS 9.1 token fix)
     // 1.2.0: {paylink} placeholder, invoice_paylink template, pay link box on the admin invoice page.
-    public const VERSION = '1.2.1';
+    // 1.2.2: Settings > Access role lists (1.2.1 was the pay link box look).
+    public const VERSION = '1.2.2';
 
     /**
      * Product token passed as the kwtsms-php app_name (User-Agent): "kwtsms-whmcs/<VERSION>".
