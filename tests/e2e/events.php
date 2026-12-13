@@ -306,15 +306,6 @@ switch ($cmd) {
         $out = ['roleid' => (int) Capsule::table('tbladmins')->where('id', (int) $argv[2])->value('roleid')];
         break;
 
-    case 'rawinvoice':
-        // rawinvoice <userid>: an Unpaid invoice written directly, so no invoice hook fires and nothing is sent.
-        $id = (int) Capsule::table('tblinvoices')->insertGetId(e2eFill('tblinvoices', [
-            'userid' => (int) $argv[2], 'status' => 'Unpaid', 'total' => 5, 'subtotal' => 5,
-            'date' => date('Y-m-d'), 'duedate' => date('Y-m-d', strtotime('+7 days')),
-        ]));
-        $out = ['invoiceid' => $id];
-        break;
-
     case 'attempts':
         $out = Capsule::table('mod_kwtsms_attempts')->where('id', '>', (int) $argv[2])->orderBy('id')->get()->toArray();
         break;

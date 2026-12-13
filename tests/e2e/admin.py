@@ -441,7 +441,7 @@ def upgrade(pw_file, e):
 
 def roles(pw_file, e):
     """Settings > Access (1.2.1): send and change role lists, checked on the server. Sends no SMS: the allowed
-    send calls use a bad phone or a missing invoice, so they pass the role check and stop before any send.
+    send calls use an empty phone or a missing invoice, so they pass the role check and stop before any send.
     Runs after setup (run.sh --roles)."""
     r = srv('mkrole')
     rid, aid = str(r['roleid']), str(r['adminid'])
@@ -451,7 +451,7 @@ def roles(pw_file, e):
     check('roles: role 1 sees the Access card with both lists', 'kwt-role-send' in page and 'kwt-role-change' in page
           and 'E2E Desk' in page and 'Read-only:' not in page)
     cid = str(srv('addclient', 'roles-%d@example.com' % int(time.time()))['clientid'])
-    inv = str(srv('rawinvoice', cid)['invoiceid'])
+    inv = str(srv('createinvoice', cid)['invoiceid'])  # client has no phone: the invoice SMS is skipped
     check('roles: role 1 gets the pay link box', 'kwt-paylink-' + inv in b.get('/admin/invoices.php?action=edit&id=' + inv))
     srv('adminrole', aid, rid)
     page = b.get(ML + '&tab=settings')
@@ -469,8 +469,8 @@ def roles(pw_file, e):
     after = srv('settings')
     check('roles: refused calls changed nothing', before == after and 'access_change_roles' not in after, str(after.get('test_mode')))
     srv('setting', 'access_send_roles', '1,' + rid)
-    a = module_ajax(b, 'test_sms', {'phone': 'abc'})
-    check('roles: send list lets the desk role use Send Test SMS', not refused(a) and not a.get('success'), str(a.get('error', ''))[:60])
+    a = module_ajax(b, 'test_sms', {'phone': ''})
+    check('roles: send list lets the desk role use Send Test SMS', a.get('error') == 'Phone number is required.', str(a.get('error', ''))[:60])
     a = module_ajax(b, 'paylink_send', {'invoiceid': '999999'})
     check('roles: send list lets the desk role use the pay link', not refused(a) and not a.get('success'), str(a.get('error', ''))[:60])
     a = module_ajax(b, 'gateway_action', {'action': 'reload'})
