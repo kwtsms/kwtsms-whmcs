@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [1.2.3]
+## [1.2.4]
 
 ### Added
 - Pay link: `{paylink}` placeholder for the invoice created and payment reminder SMS, a Pay link SMS template (English and Arabic), and a "Pay link" box on the admin page of an Unpaid invoice to copy the link or send it to the client by SMS.
