@@ -292,6 +292,11 @@ switch ($cmd) {
             Capsule::table('tbladminperms')->insert(['roleid' => $rid, 'permid' => (int) $perm]);
         }
         Capsule::table('tbladdonmodules')->updateOrInsert(['module' => 'kwtsms', 'setting' => 'access'], ['value' => '1,' . $rid]);
+        // WHMCS grants add-on pages from AddonModulesPerms (roleid => [module => name]), not from 'access' alone.
+        $perms = @unserialize((string) Capsule::table('tblconfiguration')->where('setting', 'AddonModulesPerms')->value('value'), ['allowed_classes' => false]);
+        $perms = is_array($perms) ? $perms : [];
+        $perms[$rid]['kwtsms'] = $perms[1]['kwtsms'] ?? 'kwtSMS';
+        Capsule::table('tblconfiguration')->updateOrInsert(['setting' => 'AddonModulesPerms'], ['value' => serialize($perms)]);
         $out = ['roleid' => $rid, 'adminid' => (int) Capsule::table('tbladmins')->where('username', 'e2eadmin')->value('id')];
         break;
 
