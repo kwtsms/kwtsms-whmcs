@@ -81,7 +81,7 @@ class PayLinkTest extends TestCase
     #[RunInSeparateProcess]
     public function testSiteFileInRootIsLoadedOnce(): void
     {
-        $root = '/mnt/d/projects/kwtsms_integrations/tmp/paylink/root' . getmypid();
+        $root = sys_get_temp_dir() . '/kwt-paylink-root' . getmypid();
         mkdir($root . '/includes', 0700, true);
         file_put_contents($root . '/includes/kwt_paylink.php', "<?php\nfunction kwt_paylink_url(int \$id): string { return 'https://pay.example.com/p/' . \$id; }\n");
         define('ROOTDIR', $root);
