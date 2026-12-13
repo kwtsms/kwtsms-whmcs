@@ -89,7 +89,7 @@
         <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary);text-decoration:none">kwtSMS Dashboard</a></li>
         <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/developers.html" target="_blank" style="color:var(--kwt-primary);text-decoration:none">API Documentation</a></li>
         <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/sender-id-help.html" target="_blank" style="color:var(--kwt-primary);text-decoration:none">Sender ID Help</a></li>
-        <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/faq_all.php" target="_blank" style="color:var(--kwt-primary);text-decoration:none">FAQ</a></li>
+        <li style="padding:8px 0;border-bottom:1px solid var(--kwt-line-soft)"><a href="https://www.kwtsms.com/faq/" target="_blank" style="color:var(--kwt-primary);text-decoration:none">FAQ</a></li>
         <li style="padding:8px 0"><a href="https://www.kwtsms.com/support.html" target="_blank" style="color:var(--kwt-primary);text-decoration:none">Contact Support</a></li>
     </ul>
 </div>
