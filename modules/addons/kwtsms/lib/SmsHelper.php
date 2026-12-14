@@ -96,12 +96,12 @@ class SmsHelper
             return ['success' => false, 'sent' => 0, 'skipped' => count($normalized), 'error' => 'No covered numbers'];
         }
 
-        // Step 5: Balance check with 24h TTL
+        // Step 5: Balance check with 24h TTL; after a sync try, the next one waits 15 minutes
         $lastBalance = (float) GatewayManager::get('last_balance');
-        $lastSync = GatewayManager::get('last_sync');
-        $syncAge = $lastSync !== '' ? (time() - (int) strtotime($lastSync)) : PHP_INT_MAX;
+        $now = time();
 
-        if ($syncAge > 86400) {
+        if (self::balanceSyncDue(GatewayManager::get('last_sync'), GatewayManager::get('balance_sync_tried'), $now)) {
+            GatewayManager::set('balance_sync_tried', (string) $now);
             // Cache is stale: fetch fresh balance from API
             $username = GatewayManager::get('api_username');
             $password = GatewayManager::get('api_password');
@@ -214,11 +214,22 @@ class SmsHelper
     }
 
     /**
-     * Check if a phone number matches any prefix in the coverage list.
-     * Sorts by length descending to match the most specific prefix first.
+     * True when the saved balance is older than 24 hours and no sync was tried in the last
+     * 15 minutes, so a failing sync does not call the balance API on every send.
      *
-     * @param string[] $coveredPrefixes
+     * @param string $lastSync Last successful sync, 'Y-m-d H:i:s' or ''.
+     * @param string $lastTry  Unix time of the last sync try, or ''.
      */
+    public static function balanceSyncDue(string $lastSync, string $lastTry, int $now): bool
+    {
+        $syncAge = $lastSync !== '' ? ($now - (int) strtotime($lastSync)) : PHP_INT_MAX;
+        if ($syncAge <= 86400) {
+            return false;
+        }
+
+        return $lastTry === '' || ($now - (int) $lastTry) >= 900;
+    }
+
     /**
      * Check if a phone number matches any prefix in the coverage list.
      * Sorts by length descending to match the most specific prefix first.
