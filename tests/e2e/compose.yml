@@ -15,7 +15,9 @@ services:
     environment: {MYSQL_ROOT_PASSWORD: e2eroot, MYSQL_DATABASE: whmcs, MYSQL_USER: whmcs, MYSQL_PASSWORD: e2epass}
     healthcheck: {test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pe2eroot"], interval: 3s, retries: 60}
   web:
-    build: .
+    # PHP version from run.sh --php (default 8.3); one image tag per version so they do not overwrite each other
+    build: {context: ., args: {PHP: "${E2E_PHP:-8.3}"}}
+    image: kwtsms-whmcs-e2e-web:php${E2E_PHP:-8.3}
     mem_limit: 1g
     depends_on: {db: {condition: service_healthy}}
     ports: ["8080:80"]

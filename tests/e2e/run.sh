@@ -15,7 +15,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--roles] [--keep] WHMCS_ZIP ENV_FILE
+Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--roles] [--keep] [--php X.Y] WHMCS_ZIP ENV_FILE
 
 Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localhost:8080).
 
@@ -30,6 +30,7 @@ Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localh
   --roles                instead of the event cases: Settings > Access (send and change role lists) with a
                          second admin role; sends no SMS
   --keep                 leave the stack running afterwards (default: docker compose down -v)
+  --php X.Y              PHP version of the web container (default 8.3; WHMCS 9.1 supports 8.2, 8.3, 8.4)
   -h, --help             this help; does nothing else
 
 Environment: WORK=<dir> (default: a new temp dir) holds WHMCS and the module build.
@@ -46,6 +47,7 @@ while [ $# -gt 0 ]; do
     --upgrade-from) UPGRADE_FROM="${2:?version}"; shift 2 ;;
     --keep) KEEP=1; shift ;;
     --roles) ROLES=1; shift ;;
+    --php) E2E_PHP="${2:?version}"; export E2E_PHP; shift 2 ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -88,8 +90,9 @@ build_module() {  # $1 = source tree with modules/addons/kwtsms, $2 = output dir
 
 "${DC[@]}" exec -T web chown -R "$(id -u):$(id -g)" /var/www/html >/dev/null 2>&1 || true   # a stack left by --keep
 "${DC[@]}" down -v >/dev/null 2>&1 || true
-if [ -d "$WORK/site" ] && docker image inspect kwtsms-whmcs-e2e-web >/dev/null 2>&1; then
-  docker run --rm -v "$WORK:/w" --entrypoint chown kwtsms-whmcs-e2e-web -R "$(id -u):$(id -g)" /w
+IMG="kwtsms-whmcs-e2e-web:php${E2E_PHP:-8.3}"   # same tag as compose.yml
+if [ -d "$WORK/site" ] && docker image inspect "$IMG" >/dev/null 2>&1; then
+  docker run --rm -v "$WORK:/w" --entrypoint chown "$IMG" -R "$(id -u):$(id -g)" /w
 fi
 step "WHMCS files"
 rm -rf "$WORK/site" && mkdir -p "$WORK/site" && unzip -q "$WHMCS_ZIP" -d "$WORK/site"
