@@ -47,7 +47,7 @@ gateway settings, Sender ID, test mode and SMS log apply as for every other mess
 
 ## Requirements
 
-- WHMCS 9.0.x or 9.1.x (tested on 9.0.2 and 9.1.0), PHP 8.2 or 8.3 with `allow_url_fopen` on.
+- WHMCS 9.0.x or 9.1.x (tested on 9.0.2 and 9.1.0), PHP 8.2, 8.3 or 8.4 with `allow_url_fopen` on.
 - International phone number input enabled in WHMCS settings.
 - A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=whmcs&utm_medium=readme&utm_campaign=integrations
 
