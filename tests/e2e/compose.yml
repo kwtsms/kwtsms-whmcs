@@ -1,6 +1,4 @@
 # FILE:      tests/e2e/compose.yml
-# CREATED:   2026-11-08 08:33 +03
-# TASK:      whmcs-e2e
 # AUTHOR:    M Alhassoun
 # WHAT:      WHMCS test stack: MySQL 8.0 + PHP 8.3/ionCube web on http://localhost:8080 (memory-limited).
 # WHY:       Throwaway WHMCS for the end-to-end event tests; WORK (set by run.sh) holds WHMCS and the module build.
@@ -21,7 +19,7 @@ services:
     mem_limit: 1g
     depends_on: {db: {condition: service_healthy}}
     ports: ["8080:80"]
-    # 2026-11-15 22:00 +03: fixed IP; the WHMCS dev licence is bound to 172.26.0.3 + /var/www/html (q-whmcs-reissue)
+    # fixed IP; the WHMCS dev licence is bound to 172.26.0.3 + /var/www/html
     networks: {e2e: {ipv4_address: 172.26.0.3}}
     environment:
       KWTSMS_E2E_TEST_NUMBER: ${KWTSMS_TEST_NUMBER:?}
@@ -30,6 +28,6 @@ services:
       - ${WORK:?}/module:/var/www/html/modules/addons/kwtsms
       - ${WORK:?}/events.php:/e2e/events.php:ro
 networks:
-  # 2026-11-15 22:00 +03: fixed subnet for the licence IP
+  # fixed subnet for the licence IP
   e2e:
     ipam: {config: [{subnet: 172.26.0.0/24}]}

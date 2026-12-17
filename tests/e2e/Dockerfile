@@ -1,6 +1,4 @@
 # FILE:      tests/e2e/Dockerfile
-# CREATED:   2026-11-08 08:33 +03
-# TASK:      whmcs-e2e (Boss 2026-11-08 08:26: test all client-side events, save the tests for easy redo)
 # AUTHOR:    M Alhassoun
 # WHAT:      PHP (8.3 default, build arg PHP) + Apache + ionCube loader, the runtime WHMCS 9.x needs. WHMCS itself is mounted, never baked in.
 # WHY:       WHMCS is ionCube-encoded; the plain php image cannot run it.
