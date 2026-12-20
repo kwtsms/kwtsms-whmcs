@@ -87,6 +87,8 @@ The addon screens and the SMS templates come in English and Arabic. Arabic SMS a
 **What is a Sender ID?** The name shown as the sender on the phone. See the
 [Sender ID help](https://www.kwtsms.com/sender-id-help.html).
 
+**Can I send SMS to numbers outside Kuwait?** Yes, to about 200 countries. On new kwtSMS accounts international sending is off: ask kwtSMS support to open the countries you need. International sending has a daily limit; over it, the API returns ERR035. The countries and prices are on https://www.kwtsms.com/coverage/. Enable rate limits before turning on international coverage to prevent balance drain from automated abuse.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
