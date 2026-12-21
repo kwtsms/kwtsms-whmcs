@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # FILE:      tests/e2e/run.sh
-# CREATED:   2026-11-08 08:34 +03
-# TASK:      whmcs-e2e (Boss 2026-11-08 08:26: test all client-side events, save the tests for easy redo)
 # AUTHOR:    M Alhassoun
 # WHAT:      End-to-end test of the kwtSMS module on a throwaway WHMCS: install WHMCS from its zip, install the module
 #            the way the release zip is built, configure it through the admin area, fire every client-side event
@@ -9,8 +7,6 @@
 # WHY:       Unit tests cannot see WHMCS changes (9.1 broke the admin token); this reruns the whole flow in one command.
 # USAGE:     tests/e2e/run.sh -h
 # DEPENDS:   docker compose, python3, composer, unzip, a WHMCS zip and licence, a kwtSMS API login.
-# CHANGELOG:
-#   2026-11-08 08:34 +03  M Alhassoun  whmcs-e2e  first version
 set -euo pipefail
 
 usage() {
@@ -140,10 +136,10 @@ if [ -n "$UPGRADE_FROM" ]; then
   E2E_EXPECT_VERSION=$(sed -nE "s/.*const VERSION = '([^']+)'.*/\1/p" "$WORK/module/lib/GatewayManager.php") \
     python3 "$HERE/admin.py" upgrade "$WORK/admin.pass" "$ENV_FILE"
   python3 "$HERE/admin.py" snapshot "$WORK/admin.pass" "$ENV_FILE" > "$WORK/settings.after"
-  # 2026-12-10 13:32 +03: compare by key, not by text: every setting that existed must keep its value; new
+  # compare by key, not by text: every setting that existed must keep its value; new
   # settings may appear but every new client toggle (evt_*) and admin gate (admin_evt_*) must be "0", so an
   # upgraded live site sends nothing new until an admin switches it on. The old text diff failed on the JSON comma
-  # of a now not-last key. Boss 3166, #1153.
+  # of a now not-last key.
   # Events marked always_on (the pay link SMS) are sent only when an admin presses Send or a script asks, never by
   # a WHMCS hook, so their toggle may arrive on without the site sending anything new.
   if python3 - "$WORK/settings.before" "$WORK/settings.after" "$WORK/module/lib/Events.php" <<'PYEOF'

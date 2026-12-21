@@ -2,8 +2,6 @@
 
 /*
  * FILE:      tests/e2e/events.php
- * CREATED:   2026-11-08 08:40 +03
- * TASK:      whmcs-e2e (Boss 2026-11-08 08:26: test all client-side events, save the tests for easy redo)
  * AUTHOR:    M Alhassoun
  * WHAT:      Runs inside the WHMCS container (php /e2e/events.php <command>) and uses WHMCS's own local API and
  *            database layer for what the browser-level script (admin.py) cannot do: prepare the test shop, pay an
@@ -11,7 +9,7 @@
  * WHY:       localAPI runs the same WHMCS core code (and fires the same hooks) as the admin screens.
  * USAGE:     php /e2e/events.php prepare | pay <invoiceid> | addclient <email> [phone] | rows <after_id> |
  *            attempts <after_id> | lastinvoice <clientid> | orders <clientid> | version | configure (JSON on stdin) | client <email> | settings
- *            1.1.0 events (2026-12-10 13:25 +03, Boss 3166, #1153): enable_new <phone> | setting <key> <value> | setlang <clientid> <lang> |
+ * 1.1.0 events: enable_new <phone> | setting <key> <value> | setlang <clientid> <lang> |
  *            createinvoice <clientid> | reminder <invoiceid> | lastorder <clientid> | service <clientid> |
  *            modulecmd create|suspend|unsuspend|terminate <serviceid> | department | openticket <clientid> <deptid> |
  *            ticketreply <ticketid> <adminusername> | adddomain <clientid> | domainhook registered|renewed <domainid> | cancel <serviceid>
@@ -28,9 +26,9 @@ $cmd = $argv[1] ?? '';
 $out = [];
 
 /**
- * 2026-12-10 13:25 +03: values for a raw insert into a WHMCS table whose schema we do not hardcode: $given wins, every
+ * values for a raw insert into a WHMCS table whose schema we do not hardcode: $given wins, every
  * other NOT NULL column without a default gets '' or 0 (by type), so the insert works on any WHMCS 8.x/9.x schema.
- * Why: the test shop has no registrar and no ticket department, and WHMCS has no localAPI to add either. Boss 3166, #1153.
+ * Why: the test shop has no registrar and no ticket department, and WHMCS has no localAPI to add either.
  *
  * @param array<string, mixed> $given
  * @return array<string, mixed>
@@ -100,7 +98,7 @@ switch ($cmd) {
         break;
 
     case 'client':
-        // 2026-12-03 19:51 +03: language added, to see what WHMCS stored for a client who registered in Arabic, #1954.
+        // language added, to see what WHMCS stored for a client who registered in Arabic.
         $c = Capsule::table('tblclients')->where('email', $argv[2])->first(['id', 'phonenumber', 'country', 'language']);
         $out = $c ? (array) $c : [];
         break;
@@ -141,12 +139,12 @@ switch ($cmd) {
 
     case 'rows':
         $out = Capsule::table('mod_kwtsms_log')->where('id', '>', (int) $argv[2])->orderBy('id')
-            // 2026-12-10 13:25 +03: recipient_type added (customer or admin) for the 1.1.0 event cases. Boss 3166, #1153.
+            // recipient_type added (customer or admin) for the 1.1.0 event cases.
             ->get(['id', 'clientid', 'recipient_type', 'event', 'phone', 'message', 'result', 'error_code', 'api_reply'])->toArray();
         break;
 
     /*
-     * 2026-12-10 13:25 +03: commands for the 13 new 1.1.0 events (admin.py events_new). Boss 3166, #1153.
+     * commands for the 13 new 1.1.0 events (admin.py events_new).
      * Triggers go through localAPI wherever WHMCS fires the hook there; where it does not (no registrar, no server
      * module, the reminder cron) the hook is called with run_hook(), the dispatcher WHMCS itself uses, and the output
      * says so in "via".

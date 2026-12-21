@@ -76,8 +76,8 @@ jobs:
         working-directory: modules/addons/kwtsms
         run: composer audit
 
-      # 2026-10-17 07:24 +03: the private strings now come from the PRIVATE_STRINGS repo
-      # secret (comma-separated), so this public file no longer contains them (task 344).
+      # the private strings now come from the PRIVATE_STRINGS repo
+      # secret (comma-separated), so this public file no longer contains them.
       - name: Scan for sensitive data
         env:
           PRIVATE_STRINGS: ${{ secrets.PRIVATE_STRINGS }}

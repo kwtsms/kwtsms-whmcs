@@ -1,7 +1,5 @@
 """
 FILE:      tests/e2e/guard.py
-CREATED:   2026-11-08 08:34 +03
-TASK:      whmcs-e2e
 AUTHOR:    M Alhassoun
 WHAT:      Adds a send guard to a TEST BUILD of lib/SmsHelper.php: the send throws unless test mode is on and the
            only recipient is KWTSMS_E2E_TEST_NUMBER (container env). Never applied to the repo or the release zip.

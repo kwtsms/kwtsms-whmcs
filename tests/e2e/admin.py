@@ -1,18 +1,13 @@
 """
 FILE:      tests/e2e/admin.py
-CREATED:   2026-11-08 08:40 +03
-TASK:      whmcs-e2e (Boss 2026-11-08 08:26: test all client-side events, save the tests for easy redo)
 AUTHOR:    M Alhassoun
 WHAT:      Drives WHMCS over HTTP the way an admin and a client do (no browser): admin login and EULA, module
            activation and role access, gateway login and settings through the module's own AJAX endpoints, client
            registration, cart checkout; then checks every kwtSMS log row. Server-side steps go through events.php.
-WHY:       A rerunnable end-to-end test of every client-side event (Boss 2026-11-08 08:26).
+WHY:       A rerunnable end-to-end test of every client-side event.
 USAGE:     python3 admin.py setup|setup_old|snapshot|upgrade|events <admin_pass_file> <env_file>   (called by run.sh)
            python3 admin.py -h
 DEPENDS:   Python 3 standard library; the stack from compose.yml on http://localhost:8080.
-CHANGELOG:
-  2026-11-08 08:40 +03  M Alhassoun  whmcs-e2e  first version
-  2026-12-10 13:27 +03  M Alhassoun  Boss 3166, #1153  events_new(): cases for the 13 events of 1.1.0, run right after events()
 """
 import html as H
 import http.cookiejar
@@ -145,7 +140,7 @@ def setup(pw_file, e, server_side=False):
 def register(email, e, firstname='E2E', language=None):
     """Client-area registration as a visitor; returns the logged-in client Browser."""
     c = Browser()
-    # 2026-12-03 18:59 +03: optional client-area language (e.g. 'arabic') picked before registering, #1954.
+    # optional client-area language (e.g. 'arabic') picked before registering.
     if language:
         c.get('/index.php?language=' + language)
     page = c.get('/register.php')
@@ -221,7 +216,7 @@ def events(pw_file, e):
     ok = [r for r in rows if r['event'] == 'client_registration' and r['result'] == 'OK' and 'مرحبا' in r['message']]
     check('Arabic registration SMS', r.get('success') and len(ok) == 1, 'rows %d' % len(rows))
 
-    # 4b. 2026-12-03 18:59 +03, #1954: a client who registers in Arabic gets the Arabic template
+    # 4b. A client who registers in Arabic gets the Arabic template
     # (tpl_client_registration_ar), while the English template is English.
     module_ajax(b, 'gateway_action', {'action': 'save_templates', 'tpl_client_registration': 'Welcome {firstname} to {companyname}.'})
     base = srv('prepare')['maxlog']
@@ -229,7 +224,7 @@ def events(pw_file, e):
     rows = rows_since(base)
     ok = [r for r in rows if r['event'] == 'client_registration' and r['result'] == 'OK' and r['phone'] == num
           and re.search('[؀-ۿ]', r['message']) and 'Welcome' not in r['message']]
-    # 2026-12-03 19:51 +03: stored client language and message start in the line, to explain a failure, #1954.
+    # stored client language and message start in the line, to explain a failure.
     lang = srv('client', 'e2e.arlang.%s@example.com' % stamp).get('language')
     check('Arabic client gets the Arabic template', len(ok) == 1,
           'rows %d, client language %r, message %r' % (len(rows), lang, rows[0]['message'][:25] if rows else ''))
@@ -263,14 +258,14 @@ def events(pw_file, e):
     rows = rows_since(base)
     check('admin test SMS', r.get('success') and len(rows) == 1 and rows[0]['result'] == 'OK', 'rows %d' % len(rows))
 
-    # 2026-12-10 13:26 +03: client, browser and shop of the flow above, for the 1.1.0 cases. Boss 3166, #1153.
+    # client, browser and shop of the flow above, for the 1.1.0 cases.
     STATE.update(c=c, cl=cl, pid=int(pid))
     events_new(pw_file, e)
     finish()
 
 
 def finish():
-    """Summary line and exit code (moved out of events() on 2026-12-10 13:26 +03 so events_new runs before it; same text)."""
+    """Summary line and exit code (moved out of events() so events_new runs before it)."""
     sent = sum(1 for r in rows_since(0) if r['result'] == 'OK')
     failed = [n for n, ok in RESULTS if not ok]
     print('%d/%d cases passed; %d test=1 messages sent (each holds credits until deleted from the Sending Queue)'
@@ -285,7 +280,7 @@ NEW_SENDS = 17  # expected test=1 sends of events_new, see the table in its docs
 
 def events_new(pw_file, e):
     """
-    2026-12-10 13:26 +03: cases for the 13 SMS events added in 1.1.0 (Boss 3166, #1153). Each case triggers a real WHMCS
+    cases for the 13 SMS events added in 1.1.0. Each case triggers a real WHMCS
     flow through events.php (localAPI where WHMCS fires the hook there, run_hook() where it cannot: no cron, no registrar,
     no server module), then reads the new log rows and checks the event key, recipient type, test number, the key
     placeholder values and that no '{' is left. Every send is test=1 (test_mode is checked, and the test build refuses

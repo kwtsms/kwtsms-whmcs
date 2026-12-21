@@ -42,7 +42,8 @@ class GatewayManager
     // 1.2.2: Settings > Access role lists (1.2.1 was the pay link box look).
     // 1.2.3: Help tab FAQ link goes to the public FAQ page.
     // 1.2.4: first public 1.2 release (1.2.3 code, lines wrapped for the style check).
-    public const VERSION = '1.2.4';
+    // 1.2.5: Bug fixes.
+    public const VERSION = '1.2.5';
 
     /**
      * Product token passed as the kwtsms-php app_name (User-Agent): "kwtsms-whmcs/<VERSION>".

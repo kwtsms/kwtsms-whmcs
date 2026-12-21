@@ -129,7 +129,7 @@ if ($senderids_cache !== '') {
 
     <div class="kwt-form-group">
         <label for="kwt-admin-phones">Admin Phone Numbers</label>
-        <?php /* phone placeholders and examples in this file now use 965XXXXXXXX instead of a sample mobile number (sample numbers belong to real people), int-testnumber */ ?>
+        <?php /* phone placeholders and examples in this file now use 965XXXXXXXX instead of a sample mobile number (sample numbers belong to real people) */ ?>
         <textarea id="kwt-admin-phones" rows="4" placeholder="One phone number per line&#10;e.g. 965XXXXXXXX"><?= htmlspecialchars($admin_phones ?? '') ?></textarea>
         <div class="kwt-notice">One number per line, international format (e.g. 965XXXXXXXX). These receive admin alert SMS.</div>
     </div>

@@ -20,7 +20,7 @@ use KwtSMS\MessageUtils;
  *
  * send tests take the number from KWTSMS_TEST_NUMBER via testNumber()
  * instead of a hard-coded sample mobile (sample numbers belong to real people); pure
- * normalization checks use 99912345678 (country code 999 is unassigned), int-testnumber.
+ * normalization checks use 99912345678 (country code 999 is unassigned).
  */
 class KwtSmsApiTest extends TestCase
 {

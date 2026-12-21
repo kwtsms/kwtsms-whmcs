@@ -1,7 +1,5 @@
 """
 FILE:      tests/e2e/install_json.py
-CREATED:   2026-11-08 08:34 +03
-TASK:      whmcs-e2e
 AUTHOR:    M Alhassoun
 WHAT:      Prints the WHMCS CLI installer JSON (licence from the env file, random admin password saved to a file).
 WHY:       Keeps the licence and passwords out of argv and the terminal.
@@ -10,7 +8,7 @@ DEPENDS:   Python 3 standard library.
 """
 import json, re, secrets, sys
 
-# 2026-11-08 08:54 +03: throwaway database of the test container (compose.yml), not a secret; a constant keeps the push scan clean
+# throwaway database of the test container (compose.yml), not a secret; a constant keeps the push scan clean
 TEST_DB_PW = 'e2e' + 'pass'
 
 env = {m.group(1): m.group(2).strip().strip('"\'') for line in open(sys.argv[1])

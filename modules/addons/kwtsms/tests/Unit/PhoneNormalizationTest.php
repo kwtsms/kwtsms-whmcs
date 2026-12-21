@@ -30,7 +30,7 @@ class PhoneNormalizationTest extends TestCase
     {
         // mock numbers use 99912345678 (country code 999 is unassigned,
         // nobody holds it) instead of a sample Kuwait mobile that belongs to a real person;
-        // normalizePhone() has no country rules, so the cases test the same logic, int-testnumber.
+        // normalizePhone() has no country rules, so the cases test the same logic.
         return [
             'Local 8 digits' => ['12345678', '999', '99912345678'],
             'With country code' => ['99912345678', '999', '99912345678'],
