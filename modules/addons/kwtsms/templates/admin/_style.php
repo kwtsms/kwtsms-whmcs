@@ -92,6 +92,7 @@ code.kwt-ph{background:var(--kwt-primary-wash);color:var(--kwt-primary-deep);pad
 .kwt-tpl-event-desc{font-size:12px;color:var(--kwt-text-muted);margin-top:2px}
 .kwt-tpl-textarea{width:100%;padding:10px 12px;border:1px solid var(--kwt-line-strong);border-radius:4px;font-size:13px;font-family:'Lato',sans-serif;resize:vertical;min-height:90px;box-sizing:border-box;transition:border .2s}
 .kwt-tpl-textarea:focus{border-color:var(--kwt-primary);outline:none;box-shadow:0 0 0 3px var(--kwt-ring)}
+.kwt-tpl-lang{display:block;font-size:12px;font-weight:700;margin:8px 0 4px}
 .kwt-char-count{font-size:11px;color:var(--kwt-text-faint);text-align:right;margin-top:4px}
 .kwt-row{display:flex;gap:20px;flex-wrap:wrap}
 .kwt-col{flex:1;min-width:220px}

@@ -42,4 +42,16 @@ class TemplateEditorTest extends TestCase
         }
         $this->assertSame('0', Capsule::$rows['tbladdonmodules']['evt_invoice_paid']);
     }
+
+    public function testSaveStoresArabicTextForClientEventsOnly(): void
+    {
+        TemplateEditor::save([
+            'tpl_invoice_paid_ar' => 'نص', 'tpl_admin_new_order_ar' => 'نص', 'tpl_unknown_ar' => 'x', 'evt_invoice_paid' => '0',
+        ]);
+        $stored = Capsule::$rows['tbladdonmodules'];
+        $this->assertSame('نص', $stored['tpl_invoice_paid_ar']);
+        $this->assertArrayNotHasKey('tpl_admin_new_order_ar', $stored);
+        $this->assertArrayNotHasKey('tpl_unknown_ar', $stored);
+        $this->assertSame('0', $stored['evt_invoice_paid']);
+    }
 }

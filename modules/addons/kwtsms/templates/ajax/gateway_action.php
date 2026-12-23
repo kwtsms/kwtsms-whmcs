@@ -94,20 +94,7 @@ switch ($action) {
         break;
 
     case 'save_templates':
-        // Save event toggles + template content for Phase 1 events
-        // all events in the catalog, not only the three Phase 1 ones.
-        $events = Events::templateKeys();
-        foreach ($events as $evt) {
-            $toggleKey  = 'evt_' . $evt;
-            $contentKey = 'tpl_' . $evt;
-            // Toggle: explicit '1' or '0' from JS
-            if (array_key_exists($toggleKey, $_POST)) {
-                GatewayManager::set($toggleKey, $_POST[$toggleKey] === '1' ? '1' : '0');
-            }
-            if (array_key_exists($contentKey, $_POST)) {
-                GatewayManager::set($contentKey, (string) $_POST[$contentKey]);
-            }
-        }
+        TemplateEditor::save($_POST);
         echo json_encode(['success' => true]);
         break;
 

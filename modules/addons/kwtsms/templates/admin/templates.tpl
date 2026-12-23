@@ -2,6 +2,7 @@
 declare(strict_types=1);
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
+use KwtSMS\WHMCS\TemplateEditor;
 
 // event list comes from the Events catalog (3 original + 13 new in 1.1.0).
 $events = Events::catalog();
@@ -12,6 +13,15 @@ foreach ($events as $key => $meta) {
         'enabled' => GatewayManager::get('evt_' . $key),
         'content' => GatewayManager::get('tpl_' . $key),
     ];
+}
+// client events have a second, Arabic text
+$arabicKeys = TemplateEditor::arabicKeys();
+$fields = [];
+foreach (array_keys($events) as $key) {
+    $fields[] = $key;
+    if (in_array($key, $arabicKeys, true)) {
+        $fields[] = $key . '_ar';
+    }
 }
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
@@ -45,11 +55,20 @@ foreach ($events as $key => $meta) {
                 <span class="kwt-slider"></span>
             </label>
         </div>
-        <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>" rows="3"
+        <?php $hasArabic = in_array($key, $arabicKeys, true); ?>
+        <?php if ($hasArabic): ?><label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>">English</label><?php endif; ?>
+        <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>" rows="3" dir="ltr"
             placeholder="Enter SMS template text..."><?= htmlspecialchars($d['content'] ?? '') ?></textarea>
+        <?php if ($hasArabic): ?>
+        <div class="kwt-char-count"><span id="kwt-tpl-chars-<?= $key ?>">0</span> chars</div>
+        <label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>_ar">Arabic</label>
+        <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>_ar" rows="3" dir="rtl" lang="ar"
+            placeholder="Enter the Arabic SMS text..."><?= htmlspecialchars(GatewayManager::get('tpl_' . $key . '_ar')) ?></textarea>
+        <div class="kwt-char-count"><span id="kwt-tpl-chars-<?= $key ?>_ar">0</span> chars</div>
+        <?php endif; ?>
         <div class="kwt-char-count">
-            <span id="kwt-tpl-chars-<?= $key ?>">0</span> chars
-            &nbsp;|&nbsp; Placeholders:
+            <?php if (!$hasArabic): ?><span id="kwt-tpl-chars-<?= $key ?>">0</span> chars &nbsp;|&nbsp;<?php endif; ?>
+            Placeholders:
             <?php foreach ($meta['placeholders'] as $ph): ?>
                 <code class="kwt-ph"><?= htmlspecialchars($ph) ?></code>
             <?php endforeach; ?>
@@ -107,7 +126,8 @@ const kwtAjax  = kwtML + '&ajax=gateway_action';
 
 // Char count live updates
 const events = <?= json_encode(array_keys($events)) ?>;
-events.forEach(function(evt) {
+const fields = <?= json_encode($fields) ?>;
+fields.forEach(function(evt) {
     const ta = document.getElementById('kwt-tpl-content-' + evt);
     const ct = document.getElementById('kwt-tpl-chars-' + evt);
     if (ta && ct) {
@@ -131,6 +151,8 @@ window.kwtSaveTemplates = async function() {
         const content = document.getElementById('kwt-tpl-content-' + evt);
         if (toggle)  payload['evt_' + evt] = toggle.checked ? '1' : '0';
         if (content) payload['tpl_' + evt] = content.value;
+        const arabic = document.getElementById('kwt-tpl-content-' + evt + '_ar');
+        if (arabic)  payload['tpl_' + evt + '_ar'] = arabic.value;
     });
     const fd = new FormData();
     fd.append('token', kwtToken);
@@ -156,7 +178,7 @@ window.kwtResetTemplates = async function() {
             showMsg(d.error || 'Reset failed.', 'danger');
             return;
         }
-        events.forEach(function(evt) {
+        fields.forEach(function(evt) {
             const ta = document.getElementById('kwt-tpl-content-' + evt);
             if (ta && d.templates['tpl_' + evt] !== undefined) {
                 ta.value = d.templates['tpl_' + evt];
