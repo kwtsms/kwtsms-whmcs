@@ -47,7 +47,8 @@ class TemplateEditor
             $keys = in_array($evt, $arabic, true) ? ['tpl_' . $evt, 'tpl_' . $evt . '_ar'] : ['tpl_' . $evt];
             foreach ($keys as $key) {
                 if (array_key_exists($key, $post)) {
-                    GatewayManager::set($key, (string) $post[$key]);
+                    // WHMCS HTML-encodes $_POST
+                    GatewayManager::set($key, htmlspecialchars_decode((string) $post[$key], ENT_QUOTES));
                 }
             }
         }

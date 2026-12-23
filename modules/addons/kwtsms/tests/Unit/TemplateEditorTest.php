@@ -54,4 +54,23 @@ class TemplateEditorTest extends TestCase
         $this->assertArrayNotHasKey('tpl_unknown_ar', $stored);
         $this->assertSame('0', $stored['evt_invoice_paid']);
     }
+
+    public function testTextIsStoredAndSentAsTyped(): void
+    {
+        TemplateEditor::save(['tpl_invoice_paid' => 'It&#039;s &quot;paid&quot;, {firstname} &lt;3', 'evt_invoice_paid' => '1']);
+        $this->assertSame('It\'s "paid", {firstname} <3', Capsule::$rows['tbladdonmodules']['tpl_invoice_paid']);
+        $this->assertSame('It\'s "paid", O\'Neil & Co <3', TemplateParser::parse('invoice_paid', ['{firstname}' => 'O&#039;Neil &amp; Co']));
+    }
+
+    public function testATextStoredEncodedByAnOlderVersionIsSentAsTyped(): void
+    {
+        Capsule::$rows['tbladdonmodules'] = ['evt_invoice_paid' => '1', 'tpl_invoice_paid' => 'It&#039;s paid'];
+        $this->assertSame("It's paid", TemplateParser::parse('invoice_paid', []));
+    }
+
+    public function testCutNeverSplitsAnHtmlEntity(): void
+    {
+        $this->assertSame(2, mb_strlen(\KwtSMS\WHMCS\HookSupport::cut('O&#039;Neil', 2)));
+        $this->assertStringNotContainsString('&', \KwtSMS\WHMCS\HookSupport::cut('O&#039;Neil', 5));
+    }
 }

@@ -47,8 +47,9 @@ if (!$roleOk) {
 
 switch ($action) {
     case 'login':
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $password = trim((string) ($_POST['password'] ?? ''));
+        // WHMCS HTML-encodes $_POST; the gateway needs the text as typed
+        $username = trim(htmlspecialchars_decode((string) ($_POST['username'] ?? ''), ENT_QUOTES));
+        $password = trim(htmlspecialchars_decode((string) ($_POST['password'] ?? ''), ENT_QUOTES));
         if ($username === '' || $password === '') {
             echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Username and password are required.']));
             break;
@@ -77,14 +78,14 @@ switch ($action) {
         $allowed = array_values(array_unique(array_merge($allowed, Events::adminGateKeys())));
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
-                GatewayManager::set($key, trim((string) $_POST[$key]));
+                GatewayManager::set($key, trim(htmlspecialchars_decode((string) $_POST[$key], ENT_QUOTES)));
             }
         }
         echo json_encode(['success' => true]);
         break;
 
     case 'save_senderid':
-        $senderid = trim((string) ($_POST['senderid'] ?? ''));
+        $senderid = trim(htmlspecialchars_decode((string) ($_POST['senderid'] ?? ''), ENT_QUOTES));
         // Validate against cached sender IDs
         $cached = GatewayManager::get('senderids_cache');
         $valid  = array_filter(array_map('trim', explode(',', $cached)));

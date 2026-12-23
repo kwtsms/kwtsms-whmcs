@@ -75,7 +75,8 @@ class TemplateParser
 
         // strtr replaces in one pass, so a value such as a client named "{companyname}" is never
         // expanded again (str_replace ran key by key).
-        return strtr($template, array_map('strval', $placeholders));
+        // WHMCS stores names and form texts HTML-encoded (O&#039;Neil); an SMS is plain text.
+        return htmlspecialchars_decode(strtr($template, array_map('strval', $placeholders)), ENT_QUOTES);
     }
 
     /**

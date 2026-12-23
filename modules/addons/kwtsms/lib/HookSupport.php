@@ -52,6 +52,8 @@ class HookSupport
     /** Cut a free-text value (ticket subject) to $max characters. */
     public static function cut(string $value, int $max): string
     {
+        // decode first, so an HTML entity is never cut in half
+        $value = htmlspecialchars_decode($value, ENT_QUOTES);
         return mb_strlen($value) > $max ? mb_substr($value, 0, $max) : $value;
     }
 

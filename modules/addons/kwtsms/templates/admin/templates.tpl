@@ -57,12 +57,12 @@ foreach (array_keys($events) as $key) {
         <?php $hasArabic = in_array($key, $arabicKeys, true); ?>
         <?php if ($hasArabic): ?><label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>"><?= $h('tpl_lang_en') ?></label><?php endif; ?>
         <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>" rows="3" dir="ltr"
-            placeholder="<?= $h('tpl_ph_en') ?>"><?= htmlspecialchars($d['content'] ?? '') ?></textarea>
+            placeholder="<?= $h('tpl_ph_en') ?>"><?= htmlspecialchars(htmlspecialchars_decode($d['content'] ?? '', ENT_QUOTES)) ?></textarea>
         <div class="kwt-char-count"><?= $h('tpl_chars', '<span id="kwt-tpl-chars-' . $key . '">0</span>') ?></div>
         <?php if ($hasArabic): ?>
         <label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>_ar"><?= $h('tpl_lang_ar') ?></label>
         <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>_ar" rows="3" dir="rtl" lang="ar"
-            placeholder="<?= $h('tpl_ph_ar') ?>"><?= htmlspecialchars(GatewayManager::get('tpl_' . $key . '_ar')) ?></textarea>
+            placeholder="<?= $h('tpl_ph_ar') ?>"><?= htmlspecialchars(htmlspecialchars_decode(GatewayManager::get('tpl_' . $key . '_ar'), ENT_QUOTES)) ?></textarea>
         <div class="kwt-char-count"><?= $h('tpl_chars', '<span id="kwt-tpl-chars-' . $key . '_ar">0</span>') ?></div>
         <?php endif; ?>
         <div class="kwt-tpl-ph-list">
