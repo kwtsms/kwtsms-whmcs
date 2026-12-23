@@ -146,9 +146,27 @@ window.kwtSaveTemplates = async function() {
 
 window.kwtResetTemplates = async function() {
     if (!confirm('Reset all templates to their default text? Your customizations will be lost.')) return;
-    // Reload page - defaults are seeded in activate(); if content is empty they show defaults
-    // A future iteration can add a dedicated reset endpoint
-    showMsg('To reset, deactivate and reactivate the module from Setup > Addon Modules.', 'info');
+    const fd = new FormData();
+    fd.append('token', kwtToken);
+    fd.append('action', 'reset_templates');
+    try {
+        const r = await fetch(kwtAjax, {method: 'POST', body: fd});
+        const d = await r.json();
+        if (!d.success) {
+            showMsg(d.error || 'Reset failed.', 'danger');
+            return;
+        }
+        events.forEach(function(evt) {
+            const ta = document.getElementById('kwt-tpl-content-' + evt);
+            if (ta && d.templates['tpl_' + evt] !== undefined) {
+                ta.value = d.templates['tpl_' + evt];
+                ta.dispatchEvent(new Event('input'));
+            }
+        });
+        showMsg('All templates are back to their default text.', 'success');
+    } catch(e) {
+        showMsg('Request failed.', 'danger');
+    }
 };
 })();
 </script>

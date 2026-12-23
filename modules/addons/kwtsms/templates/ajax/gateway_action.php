@@ -20,6 +20,7 @@ use KwtSMS\WHMCS\Access;
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
 use KwtSMS\WHMCS\Logger;
+use KwtSMS\WHMCS\TemplateEditor;
 
 header('Content-Type: application/json');
 
@@ -108,6 +109,13 @@ switch ($action) {
             }
         }
         echo json_encode(['success' => true]);
+        break;
+
+    case 'reset_templates':
+        // Default texts back (English and Arabic); the event switches are not touched.
+        $templates = TemplateEditor::reset();
+        logActivity('kwtSMS: SMS templates reset to the default texts');
+        echo json_encode(['success' => true, 'templates' => $templates]);
         break;
 
     case 'save_access':
