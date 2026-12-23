@@ -199,14 +199,16 @@ class SmsHelper
     /**
      * Normalize a phone number for sending:
      * 1. Use PhoneUtils::normalize_phone() -- converts Arabic/Hindi digits, strips non-digits, strips leading zeros
-     * 2. Prepend default country code if the result looks like a local number (< 10 digits)
+     * 2. Prepend default country code if the result looks like a local number (< 10 digits), but never to
+     *    a number written with + or 00: that one already has its country code
      */
     public static function normalizePhone(string $phone, string $defaultCountryCode = ''): string
     {
+        $international = preg_match('/^(\+|00)/', ltrim(strtr($phone, PhoneUtils::DIGITS_MAP), " \t(")) === 1;
         $phone = PhoneUtils::normalize_phone($phone);
 
         // Prepend country code to local numbers (< 10 digits after normalization)
-        if ($defaultCountryCode !== '' && strlen($phone) < 10) {
+        if (!$international && $phone !== '' && $defaultCountryCode !== '' && strlen($phone) < 10) {
             $phone = $defaultCountryCode . $phone;
         }
 
