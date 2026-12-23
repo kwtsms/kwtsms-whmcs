@@ -89,6 +89,12 @@ class Lang
     public static function reply(array $lang, array $answer): array
     {
         if (!empty($answer['error'])) {
+            // a bare kwtSMS code says nothing to the admin: add what to do
+            $codeKey = 'code_' . strtolower((string) $answer['error']);
+            if (isset($lang[$codeKey])) {
+                $answer['error'] .= ': ' . $lang[$codeKey];
+                return $answer;
+            }
             foreach (self::load('english') as $key => $english) {
                 if (str_starts_with($key, 'err_') && $english === $answer['error']) {
                     $answer['error'] = $lang[$key] ?? $english;

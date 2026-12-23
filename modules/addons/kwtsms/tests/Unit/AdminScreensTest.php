@@ -144,8 +144,8 @@ class AdminScreensTest extends TestCase
         foreach (array_unique($errors) as $error) {
             $this->assertNotSame($error, Lang::reply($arabic, ['error' => $error])['error'], "not translated: $error");
         }
-        // API codes stay as they are
-        $this->assertSame('ERR010', Lang::reply($arabic, ['error' => 'ERR010'])['error']);
+        // a code we have no text for stays as it is
+        $this->assertSame('ERR099', Lang::reply($arabic, ['error' => 'ERR099'])['error']);
     }
 
     public function testMissingStringFallsBackToEnglishAndWhmcsStringsWin(): void
@@ -207,5 +207,15 @@ class AdminScreensTest extends TestCase
         $this->assertFalse($otherRole['answer']['success']);
         $this->assertSame(Lang::load('arabic')['err_role'], $otherRole['answer']['error']);
         $this->assertSame('edited', $otherRole['settings']['tpl_invoice_paid']);
+    }
+
+    public function testErrorCodeIsShownWithItsText(): void
+    {
+        foreach (['english', 'arabic'] as $language) {
+            $lang = \KwtSMS\WHMCS\Lang::load($language);
+            $answer = \KwtSMS\WHMCS\Lang::reply($lang, ['success' => false, 'error' => 'ERR006']);
+            $this->assertSame('ERR006: ' . $lang['code_err006'], $answer['error']);
+        }
+        $this->assertSame('ERR999', \KwtSMS\WHMCS\Lang::reply($lang, ['error' => 'ERR999'])['error']);
     }
 }
