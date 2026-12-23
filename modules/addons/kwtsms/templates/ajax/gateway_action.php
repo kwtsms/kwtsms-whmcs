@@ -6,7 +6,7 @@
  * Handles gateway management actions from the admin Settings tab.
  * All actions require a valid WHMCS session token (POST 'token').
  *
- * Actions: login, logout, reload, save_settings, save_senderid
+ * Actions: login, logout, reload, save_settings, save_senderid, save_templates, reset_templates, save_access
  */
 
 declare(strict_types=1);
@@ -19,17 +19,20 @@ if (!defined('WHMCS')) {
 use KwtSMS\WHMCS\Access;
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
+use KwtSMS\WHMCS\Lang;
 use KwtSMS\WHMCS\Logger;
 use KwtSMS\WHMCS\TemplateEditor;
 
 header('Content-Type: application/json');
+
+/** @var array<string, string> $lang screen strings, set by kwtsms_output() */
 
 // CSRF validation
 $token = (string) ($_POST['token'] ?? '');
 // token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token']
 $expected = kwtsms_csrf_token();
 if ($expected === '' || !hash_equals($expected, $token)) {
-    echo json_encode(['success' => false, 'error' => 'Invalid token.']);
+    echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Invalid token.']));
     exit;
 }
 
@@ -38,7 +41,7 @@ $action = preg_replace('/[^a-z_]/', '', (string) ($_POST['action'] ?? ''));
 // Role check: reload only refreshes balance and sender IDs, so the send roles may run it too; everything else changes settings.
 $roleOk = $action === 'reload' ? (Access::can(Access::SEND) || Access::can(Access::CHANGE)) : Access::can(Access::CHANGE);
 if (!$roleOk) {
-    echo json_encode(Access::refused());
+    echo json_encode(Lang::reply($lang, Access::refused()));
     exit;
 }
 
@@ -47,11 +50,11 @@ switch ($action) {
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = trim((string) ($_POST['password'] ?? ''));
         if ($username === '' || $password === '') {
-            echo json_encode(['success' => false, 'error' => 'Username and password are required.']);
+            echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Username and password are required.']));
             break;
         }
         $result = GatewayManager::login($username, $password);
-        echo json_encode($result);
+        echo json_encode(Lang::reply($lang, $result));
         break;
 
     case 'logout':
@@ -61,7 +64,7 @@ switch ($action) {
 
     case 'reload':
         $result = GatewayManager::reload();
-        echo json_encode($result);
+        echo json_encode(Lang::reply($lang, $result));
         break;
 
     case 'save_settings':
@@ -86,7 +89,7 @@ switch ($action) {
         $cached = GatewayManager::get('senderids_cache');
         $valid  = array_filter(array_map('trim', explode(',', $cached)));
         if (!empty($valid) && !in_array($senderid, $valid, true)) {
-            echo json_encode(['success' => false, 'error' => 'Invalid sender ID.']);
+            echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Invalid sender ID.']));
             break;
         }
         GatewayManager::set('selected_senderid', $senderid);
@@ -114,6 +117,6 @@ switch ($action) {
         break;
 
     default:
-        echo json_encode(['success' => false, 'error' => 'Unknown action.']);
+        echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Unknown action.']));
 }
 exit;

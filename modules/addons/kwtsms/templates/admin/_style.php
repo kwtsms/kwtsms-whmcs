@@ -1,5 +1,5 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* every colour is a --kwt-* token; light values equal the old literals. WHMCS (Blend, Iris, Twenty-One, Nexus) has no dark mode of its own, so there is deliberately no dark block here */
 :root{--kwt-primary:#FFA200;--kwt-primary-hover:#e69100;--kwt-primary-deep:#e08000;--kwt-primary-disabled:#ffd580;--kwt-primary-wash:#fff3e0;--kwt-primary-wash-line:#ffe0b2;
@@ -51,16 +51,16 @@
 .kwt-switch input:checked+.kwt-slider{background:var(--kwt-primary)}
 .kwt-switch input:checked+.kwt-slider:before{transform:translateX(20px)}
 .kwt-table{width:100%;border-collapse:collapse;font-size:13px}
-.kwt-table th{background:var(--kwt-surface-head);padding:10px 12px;text-align:left;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--kwt-text-muted);border-bottom:2px solid var(--kwt-line-2);font-weight:700;white-space:nowrap}
+.kwt-table th{background:var(--kwt-surface-head);padding:10px 12px;text-align:start;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--kwt-text-muted);border-bottom:2px solid var(--kwt-line-2);font-weight:700;white-space:nowrap}
 .kwt-table td{padding:10px 12px;border-bottom:1px solid var(--kwt-line-soft);color:var(--kwt-text);vertical-align:middle}
 .kwt-table tr:last-child td{border-bottom:none}
 .kwt-table tr:hover td{background:var(--kwt-hover)}
 .kwt-result-ok{color:var(--kwt-ok);font-weight:700}
 .kwt-result-err{color:var(--kwt-danger);font-weight:700}
 .kwt-alert{padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;line-height:1.5}
-.kwt-alert-info{background:var(--kwt-info-bg);border-left:4px solid var(--kwt-primary);color:var(--kwt-info-text)}
-.kwt-alert-success{background:var(--kwt-ok-bg);border-left:4px solid var(--kwt-ok);color:var(--kwt-ok-text)}
-.kwt-alert-danger{background:var(--kwt-danger-bg);border-left:4px solid var(--kwt-danger);color:var(--kwt-danger-text)}
+.kwt-alert-info{background:var(--kwt-info-bg);border-inline-start:4px solid var(--kwt-primary);color:var(--kwt-info-text)}
+.kwt-alert-success{background:var(--kwt-ok-bg);border-inline-start:4px solid var(--kwt-ok);color:var(--kwt-ok-text)}
+.kwt-alert-danger{background:var(--kwt-danger-bg);border-inline-start:4px solid var(--kwt-danger);color:var(--kwt-danger-text)}
 .kwt-msg{display:none;padding:10px 14px;border-radius:4px;font-size:13px;margin-top:12px}
 .kwt-actions-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .kwt-separator{border:none;border-top:1px solid var(--kwt-line-soft);margin:20px 0}
@@ -73,7 +73,7 @@
 .kwt-pagination a:hover{border-color:var(--kwt-primary);color:var(--kwt-primary);text-decoration:none}
 .kwt-pagination span.current{background:var(--kwt-primary);border-color:var(--kwt-primary);color:var(--kwt-on-fill)}
 .kwt-ph-table{width:100%;border-collapse:collapse;font-size:13px}
-.kwt-ph-table th{background:var(--kwt-primary-wash);padding:8px 12px;text-align:left;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;color:var(--kwt-primary);border-bottom:1px solid var(--kwt-primary-wash-line);font-weight:700}
+.kwt-ph-table th{background:var(--kwt-primary-wash);padding:8px 12px;text-align:start;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;color:var(--kwt-primary);border-bottom:1px solid var(--kwt-primary-wash-line);font-weight:700}
 .kwt-ph-table td{padding:8px 12px;border-bottom:1px solid var(--kwt-surface-alt)}
 code.kwt-ph{background:var(--kwt-primary-wash);color:var(--kwt-primary-deep);padding:2px 6px;border-radius:3px;font-family:monospace;font-size:12px}
 .kwt-setup-step{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--kwt-surface-alt)}
@@ -93,10 +93,20 @@ code.kwt-ph{background:var(--kwt-primary-wash);color:var(--kwt-primary-deep);pad
 .kwt-tpl-textarea{width:100%;padding:10px 12px;border:1px solid var(--kwt-line-strong);border-radius:4px;font-size:13px;font-family:'Lato',sans-serif;resize:vertical;min-height:90px;box-sizing:border-box;transition:border .2s}
 .kwt-tpl-textarea:focus{border-color:var(--kwt-primary);outline:none;box-shadow:0 0 0 3px var(--kwt-ring)}
 .kwt-tpl-lang{display:block;font-size:12px;font-weight:700;margin:8px 0 4px}
-.kwt-char-count{font-size:11px;color:var(--kwt-text-faint);text-align:right;margin-top:4px}
+.kwt-tpl-ph-list{font-size:11px;color:var(--kwt-text-faint);margin-top:8px}
+.kwt-char-count{font-size:11px;color:var(--kwt-text-faint);text-align:end;margin-top:4px}
 .kwt-row{display:flex;gap:20px;flex-wrap:wrap}
 .kwt-col{flex:1;min-width:220px}
 @media(max-width:640px){.kwt-stat-grid{grid-template-columns:1fr 1fr}.kwt-tabbar a{padding:8px 12px;font-size:10px}}
 /* read-only roles (Settings > Access): disabled controls look disabled */
+/* phone numbers, URLs, codes and user names stay left to right inside an Arabic screen */
+.kwt-ltr,.kwt-wrap code{direction:ltr;unicode-bidi:isolate}
+/* an empty left-to-right field shows its Arabic placeholder right-to-left */
+.kwt-wrap[dir="rtl"] [dir="ltr"]:placeholder-shown{direction:rtl}
+.kwt-ltr,code.kwt-ph{display:inline-block}
+/* Arabic: letter spacing breaks joined letters; Lato and Montserrat have no Arabic glyphs */
+.kwt-wrap[dir=rtl],.kwt-wrap[dir=rtl] :not(code){font-family:'Cairo',sans-serif!important;letter-spacing:0!important}
+.kwt-wrap[dir=rtl] .kwt-slider:before{left:auto;right:3px}
+.kwt-wrap[dir=rtl] .kwt-switch input:checked+.kwt-slider:before{transform:translateX(-20px)}
 .btn-kwt-outline:disabled,.btn-kwt-danger:disabled,.kwt-switch input:disabled+.kwt-slider{opacity:.5;cursor:not-allowed}
 </style>

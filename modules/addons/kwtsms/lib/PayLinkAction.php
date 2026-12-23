@@ -65,10 +65,7 @@ class PayLinkAction
      */
     public static function lang(string $adminLanguage): array
     {
-        $file = dirname(__DIR__) . '/lang/' . (strtolower($adminLanguage) === 'arabic' ? 'arabic' : 'english') . '.php';
-        $_ADDONLANG = [];
-        include $file;
-        return $_ADDONLANG;
+        return Lang::load($adminLanguage);
     }
 
     /** Language name of the logged-in admin (tbladmins.language), '' when unknown. */

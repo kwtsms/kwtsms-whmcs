@@ -10,7 +10,7 @@ if ($senderids_cache !== '') {
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
 <?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
-<div class="kwt-wrap">
+<div class="kwt-wrap" dir="<?= $h('dir') ?>" lang="<?= $h('lang_code') ?>">
 <?php include __DIR__ . '/_nav.php'; ?>
 
 <div class="kwt-row">
@@ -18,20 +18,20 @@ if ($senderids_cache !== '') {
 
 <!-- Gateway Credentials -->
 <div class="kwt-card" id="kwt-cred-card" data-kwt-need="change">
-    <div class="kwt-card-title">Gateway Credentials</div>
+    <div class="kwt-card-title"><?= $h('credentials_title') ?></div>
     <?php if (!$isConfigured): ?>
     <!-- Login form -->
     <div id="kwt-login-form">
         <div class="kwt-form-group">
-            <label for="kwt-username">kwtSMS API Username</label>
-            <input type="text" id="kwt-username" name="username" placeholder="Your API username" autocomplete="off">
+            <label for="kwt-username"><?= $h('api_username_label') ?></label>
+            <input type="text" id="kwt-username" name="username" placeholder="<?= $h('api_username_ph') ?>" autocomplete="off" dir="ltr">
         </div>
         <div class="kwt-form-group">
-            <label for="kwt-password">kwtSMS API Password</label>
-            <input type="password" id="kwt-password" name="password" placeholder="Your API password" autocomplete="off">
-            <div class="kwt-notice">Login using your kwtSMS API credentials, not your account mobile number.</div>
+            <label for="kwt-password"><?= $h('api_password_label') ?></label>
+            <input type="password" id="kwt-password" name="password" placeholder="<?= $h('api_password_ph') ?>" autocomplete="off" dir="ltr">
+            <div class="kwt-notice"><?= $h('api_login_note') ?></div>
         </div>
-        <button class="btn-kwt" id="kwt-login-btn" onclick="kwtLogin()">Connect to kwtSMS</button>
+        <button class="btn-kwt" id="kwt-login-btn" onclick="kwtLogin()"><?= $h('connect_button') ?></button>
         <div id="kwt-login-msg" class="kwt-msg"></div>
     </div>
     <?php else: ?>
@@ -39,25 +39,25 @@ if ($senderids_cache !== '') {
     <div id="kwt-connected-state">
         <table style="font-size:13px;border-collapse:collapse">
             <tr>
-                <td style="padding:4px 0;color:var(--kwt-text-muted);width:140px;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Status</td>
-                <td><span class="kwt-badge kwt-badge-on">Connected</span></td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);width:140px;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px"><?= $h('status_label') ?></td>
+                <td><span class="kwt-badge kwt-badge-on"><?= $h('connected') ?></span></td>
             </tr>
             <tr>
-                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Username</td>
-                <td style="font-weight:700"><?= htmlspecialchars($api_username) ?></td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px"><?= $h('username_label') ?></td>
+                <td style="font-weight:700"><span class="kwt-ltr"><?= htmlspecialchars($api_username) ?></span></td>
             </tr>
             <tr>
-                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Balance</td>
-                <td style="font-weight:700"><?= $last_balance !== '' ? number_format((float) $last_balance, 2) . ' credits' : '-' ?></td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px"><?= $h('balance_label') ?></td>
+                <td style="font-weight:700"><?= $last_balance !== '' ? $h('n_credits', number_format((float) $last_balance, 2)) : '-' ?></td>
             </tr>
             <tr>
-                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px">Last Sync</td>
-                <td><?= htmlspecialchars($last_sync ?: 'Never') ?></td>
+                <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px"><?= $h('last_sync_label') ?></td>
+                <td><?= $last_sync !== '' ? '<span class="kwt-ltr">' . htmlspecialchars($last_sync) . '</span>' : $h('never') ?></td>
             </tr>
         </table>
         <div class="kwt-actions-row" style="margin-top:16px">
-            <button class="btn-kwt-outline" id="kwt-sync-btn" onclick="kwtReload()">Sync Balance &amp; Sender IDs</button>
-            <button class="btn-kwt-danger" onclick="kwtLogout()">Disconnect</button>
+            <button class="btn-kwt-outline" id="kwt-sync-btn" onclick="kwtReload()"><?= $h('sync_button') ?></button>
+            <button class="btn-kwt-danger" onclick="kwtLogout()"><?= $h('disconnect') ?></button>
         </div>
         <div id="kwt-cred-msg" class="kwt-msg"></div>
     </div>
@@ -66,29 +66,29 @@ if ($senderids_cache !== '') {
 
 <!-- SMS Settings -->
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">SMS Settings</div>
+    <div class="kwt-card-title"><?= $h('sms_settings') ?></div>
 
     <div class="kwt-form-group">
-        <label for="kwt-country-code">Default Country Code</label>
-        <input type="text" id="kwt-country-code" value="<?= htmlspecialchars($default_country_code ?: '965') ?>" placeholder="965" maxlength="10" style="max-width:120px">
-        <div class="kwt-notice">Digits only. Used when a phone number has fewer than 10 digits. Default: 965 (Kuwait).</div>
+        <label for="kwt-country-code"><?= $h('country_code_label') ?></label>
+        <input type="text" id="kwt-country-code" value="<?= htmlspecialchars($default_country_code ?: '965') ?>" placeholder="965" maxlength="10" style="max-width:120px" dir="ltr">
+        <div class="kwt-notice"><?= $h('country_code_note') ?></div>
     </div>
 
     <?php if (!empty($senderIdList)): ?>
     <div class="kwt-form-group">
-        <label for="kwt-senderid">Sender ID</label>
-        <select id="kwt-senderid">
+        <label for="kwt-senderid"><?= $h('sender_id_label') ?></label>
+        <select id="kwt-senderid" dir="ltr">
             <?php foreach ($senderIdList as $sid): ?>
             <option value="<?= htmlspecialchars($sid) ?>" <?= $selected_senderid === $sid ? 'selected' : '' ?>><?= htmlspecialchars($sid) ?></option>
             <?php endforeach; ?>
         </select>
-        <div class="kwt-notice">Production sender ID: never use KWT-SMS (blocked on Virgin Kuwait). Register a private sender ID at kwtsms.com.</div>
+        <div class="kwt-notice"><?= $h('sender_note') ?></div>
     </div>
     <?php elseif ($isConfigured): ?>
     <div class="kwt-form-group">
-        <label>Sender ID</label>
-        <input type="text" id="kwt-senderid" value="<?= htmlspecialchars($selected_senderid) ?>" placeholder="e.g. MYCOMPANY" maxlength="11">
-        <div class="kwt-notice">Sync sender IDs by clicking "Sync Balance &amp; Sender IDs" above, or enter manually.</div>
+        <label><?= $h('sender_id_label') ?></label>
+        <input type="text" id="kwt-senderid" value="<?= htmlspecialchars($selected_senderid) ?>" placeholder="<?= $h('sender_ph') ?>" maxlength="11" dir="ltr">
+        <div class="kwt-notice"><?= $h('sender_sync_note') ?></div>
     </div>
     <?php endif; ?>
 
@@ -100,8 +100,8 @@ if ($senderids_cache !== '') {
             <span class="kwt-slider"></span>
         </label>
         <div class="kwt-toggle-info">
-            <h4>Enable Gateway</h4>
-            <p>When off, all SMS sends are silently skipped.</p>
+            <h4><?= $h('enable_gateway') ?></h4>
+            <p><?= $h('gateway_toggle_text') ?></p>
         </div>
     </div>
 
@@ -111,27 +111,27 @@ if ($senderids_cache !== '') {
             <span class="kwt-slider"></span>
         </label>
         <div class="kwt-toggle-info">
-            <h4>Test Mode</h4>
+            <h4><?= $h('test_mode_label') ?></h4>
             <?php /* test mode holds credits until the queued test is deleted; old text said no credits were consumed. */ ?>
-            <p>Messages are queued but not delivered. Credits are held until you delete them from the Sending Queue. Disable before going live.</p>
+            <p><?= $h('test_mode_text') ?></p>
         </div>
     </div>
 
     <div style="margin-top:16px">
-        <button class="btn-kwt" onclick="kwtSaveSmsSettings()">Save SMS Settings</button>
+        <button class="btn-kwt" onclick="kwtSaveSmsSettings()"><?= $h('save_sms_settings') ?></button>
         <div id="kwt-sms-msg" class="kwt-msg"></div>
     </div>
 </div>
 
 <!-- Admin Alerts -->
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">Admin Alert Settings</div>
+    <div class="kwt-card-title"><?= $h('admin_alerts_title') ?></div>
 
     <div class="kwt-form-group">
-        <label for="kwt-admin-phones">Admin Phone Numbers</label>
+        <label for="kwt-admin-phones"><?= $h('admin_phones_label') ?></label>
         <?php /* phone placeholders and examples in this file now use 965XXXXXXXX instead of a sample mobile number (sample numbers belong to real people) */ ?>
-        <textarea id="kwt-admin-phones" rows="4" placeholder="One phone number per line&#10;e.g. 965XXXXXXXX"><?= htmlspecialchars($admin_phones ?? '') ?></textarea>
-        <div class="kwt-notice">One number per line, international format (e.g. 965XXXXXXXX). These receive admin alert SMS.</div>
+        <textarea id="kwt-admin-phones" rows="4" dir="ltr" placeholder="<?= $h('admin_phones_ph') ?>&#10;<?= $h('eg') ?> 965XXXXXXXX"><?= htmlspecialchars($admin_phones ?? '') ?></textarea>
+        <div class="kwt-notice"><?= $h('admin_phones_note', '<span class="kwt-ltr">965XXXXXXXX</span>') ?></div>
     </div>
 
     <div class="kwt-toggle-row">
@@ -140,57 +140,57 @@ if ($senderids_cache !== '') {
             <span class="kwt-slider"></span>
         </label>
         <div class="kwt-toggle-info">
-            <h4>New Order Alert</h4>
-            <p>Send SMS to admin phones when a new order is placed via shopping cart.</p>
+            <h4><?= $h('new_order_alert') ?></h4>
+            <p><?= $h('new_order_alert_text') ?></p>
         </div>
     </div>
 
     <div style="margin-top:16px">
-        <button class="btn-kwt" onclick="kwtSaveAdminSettings()">Save Admin Settings</button>
+        <button class="btn-kwt" onclick="kwtSaveAdminSettings()"><?= $h('save_admin_settings') ?></button>
         <div id="kwt-admin-msg" class="kwt-msg"></div>
     </div>
 </div>
 
 <!-- Debug Settings -->
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">Debug Settings</div>
+    <div class="kwt-card-title"><?= $h('debug_title') ?></div>
     <div class="kwt-toggle-row">
         <label class="kwt-switch">
             <input type="checkbox" id="kwt-debug-log" <?= $debug_log_enabled === '1' ? 'checked' : '' ?>>
             <span class="kwt-slider"></span>
         </label>
         <div class="kwt-toggle-info">
-            <h4>Debug Log</h4>
-            <p>Write verbose debug entries to the Debug Log tab. Disable in production to reduce DB writes.</p>
+            <h4><?= $h('debug_log') ?></h4>
+            <p><?= $h('debug_text') ?></p>
         </div>
     </div>
     <div style="margin-top:16px">
-        <button class="btn-kwt" onclick="kwtSaveDebugSettings()">Save Debug Settings</button>
+        <button class="btn-kwt" onclick="kwtSaveDebugSettings()"><?= $h('save_debug_settings') ?></button>
         <div id="kwt-debug-msg" class="kwt-msg"></div>
     </div>
 </div>
 
 <!-- Access: which admin roles may send and which may change (Access class, gateway_action save_access) -->
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">Access</div>
-    <p style="font-size:13px;margin:0 0 12px">WHMCS Access Control decides who sees kwtSMS. Here you choose what each role may do. Other roles see read-only pages.</p>
+    <div class="kwt-card-title"><?= $h('access_title') ?></div>
+    <p style="font-size:13px;margin:0 0 12px"><?= $h('access_intro') ?></p>
     <?php if ($admin_roles === []): ?>
-    <p style="font-size:13px">Admin roles could not be read.</p>
+    <p style="font-size:13px"><?= $h('access_no_roles') ?></p>
     <?php else: ?>
     <div class="kwt-form-group">
-        <label>Roles that can send (test SMS, pay link SMS)</label>
+        <label><?= $h('access_send_label') ?></label>
         <?php foreach ($admin_roles as $rid => $rname): ?>
         <label style="display:block;font-weight:normal"><input type="checkbox" class="kwt-role-send" value="<?= (int) $rid ?>" <?= in_array((int) $rid, $access_send_roles, true) ? 'checked' : '' ?>> <?= htmlspecialchars($rname) ?></label>
         <?php endforeach; ?>
     </div>
     <div class="kwt-form-group">
-        <label>Roles that can change settings (gateway, sender ID, templates, notifications, access, clear logs)</label>
+        <label><?= $h('access_change_label') ?></label>
         <?php foreach ($admin_roles as $rid => $rname): ?>
         <label style="display:block;font-weight:normal"><input type="checkbox" class="kwt-role-change" value="<?= (int) $rid ?>" <?= in_array((int) $rid, $access_change_roles, true) ? 'checked' : '' ?>> <?= htmlspecialchars($rname) ?></label>
         <?php endforeach; ?>
-        <p style="font-size:12px;margin:6px 0 0">Your own role always stays in this list.</p>
+        <p style="font-size:12px;margin:6px 0 0"><?= $h('access_own_role') ?></p>
     </div>
-    <button class="btn-kwt" onclick="kwtSaveAccess()">Save Access</button>
+    <button class="btn-kwt" onclick="kwtSaveAccess()"><?= $h('save_access') ?></button>
     <?php endif; ?>
     <div id="kwt-access-msg" class="kwt-msg"></div>
 </div>
@@ -200,23 +200,23 @@ if ($senderids_cache !== '') {
 <!-- Test SMS sidebar -->
 <div class="kwt-col" style="max-width:320px">
 <div class="kwt-card" data-kwt-need="send">
-    <div class="kwt-card-title">Send Test SMS</div>
+    <div class="kwt-card-title"><?= $h('test_title') ?></div>
     <?php if (!$isConfigured): ?>
-    <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">Configure gateway credentials first.</p>
+    <p style="font-size:13px;color:var(--kwt-text-muted);margin:0"><?= $h('test_need_config') ?></p>
     <?php else: ?>
     <div class="kwt-form-group">
-        <label for="kwt-test-phone">Phone Number</label>
-        <input type="text" id="kwt-test-phone" placeholder="e.g. 965XXXXXXXX" style="max-width:100%">
-        <div class="kwt-notice">International format, digits only.</div>
+        <label for="kwt-test-phone"><?= $h('phone_number') ?></label>
+        <input type="text" id="kwt-test-phone" placeholder="<?= $h('eg') ?> 965XXXXXXXX" style="max-width:100%" dir="ltr">
+        <div class="kwt-notice"><?= $h('test_phone_note') ?></div>
     </div>
-    <button class="btn-kwt" style="width:100%" onclick="kwtSendTestSms()">Send Test SMS</button>
+    <button class="btn-kwt" style="width:100%" onclick="kwtSendTestSms()"><?= $h('test_title') ?></button>
     <div id="kwt-test-msg" class="kwt-msg" style="margin-top:10px"></div>
     <div style="margin-top:14px;padding:10px;background:var(--kwt-surface-head);border-radius:4px;font-size:12px;color:var(--kwt-text-muted);line-height:1.5">
-        Test mode is currently <strong style="color:<?= $test_mode === '1' ? 'var(--kwt-ok)' : 'var(--kwt-danger)' ?>"><?= $test_mode === '1' ? 'ON' : 'OFF' ?></strong>.
+        <?= $h('test_mode_is', '<strong style="color:' . ($test_mode === '1' ? 'var(--kwt-ok)' : 'var(--kwt-danger)') . '">' . $h($test_mode === '1' ? 'on_badge' : 'off_badge') . '</strong>') ?>
         <?php if ($test_mode === '1'): ?>
-        The test SMS will queue but not be delivered. Check your <a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary)">kwtSMS dashboard queue</a> to confirm receipt.
+        <?= $h('test_on_text', '<a href="https://www.kwtsms.com/account/" target="_blank" style="color:var(--kwt-primary)">' . $h('dashboard_queue_link') . '</a>') ?>
         <?php else: ?>
-        Test mode is off: this message will be delivered and credits will be consumed.
+        <?= $h('test_off_text') ?>
         <?php endif; ?>
     </div>
     <?php endif; ?>
@@ -232,6 +232,11 @@ const kwtML    = <?= json_encode($modulelink) ?>;
 const kwtToken = <?= json_encode($whmcs_token) ?>;
 const kwtAjax  = kwtML + '&ajax=gateway_action';
 const kwtTest  = kwtML + '&ajax=test_sms';
+const L        = <?= \KwtSMS\WHMCS\Lang::js($lang, [
+    'connecting', 'connected_balance', 'login_failed', 'request_failed', 'connect_button', 'disconnect_confirm', 'syncing', 'sync_done',
+    'sync_failed', 'sync_button', 'settings_saved', 'save_failed', 'access_saved', 'enter_phone', 'test_account_mode', 'test_module_mode',
+    'test_sent', 'failed_because', 'unknown_error',
+]) ?>;
 
 function showMsg(id, msg, type) {
     const el = document.getElementById(id);
@@ -252,7 +257,7 @@ async function post(url, data) {
 window.kwtLogin = async function() {
     const btn = document.getElementById('kwt-login-btn');
     btn.disabled = true;
-    btn.textContent = 'Connecting...';
+    btn.textContent = L.connecting;
     try {
         const d = await post(kwtAjax, {
             action:   'login',
@@ -260,45 +265,45 @@ window.kwtLogin = async function() {
             password: document.getElementById('kwt-password').value,
         });
         if (d.success) {
-            showMsg('kwt-login-msg', 'Connected. Balance: ' + (d.balance !== undefined ? d.balance + ' credits' : '?'), 'success');
+            showMsg('kwt-login-msg', L.connected_balance.replace('%s', d.balance !== undefined ? d.balance : '?'), 'success');
             setTimeout(() => location.reload(), 1000);
         } else {
-            showMsg('kwt-login-msg', d.error || 'Login failed.', 'danger');
+            showMsg('kwt-login-msg', d.error || L.login_failed, 'danger');
         }
     } catch(e) {
-        showMsg('kwt-login-msg', 'Request failed.', 'danger');
+        showMsg('kwt-login-msg', L.request_failed, 'danger');
     }
     btn.disabled = false;
-    btn.textContent = 'Connect to kwtSMS';
+    btn.textContent = L.connect_button;
 };
 
 window.kwtLogout = async function() {
-    if (!confirm('Disconnect kwtSMS gateway? This will clear your credentials.')) return;
+    if (!confirm(L.disconnect_confirm)) return;
     try {
         await post(kwtAjax, {action: 'logout'});
         location.reload();
     } catch(e) {
-        showMsg('kwt-cred-msg', 'Request failed.', 'danger');
+        showMsg('kwt-cred-msg', L.request_failed, 'danger');
     }
 };
 
 window.kwtReload = async function() {
     const btn = document.getElementById('kwt-sync-btn');
     btn.disabled = true;
-    btn.textContent = 'Syncing...';
+    btn.textContent = L.syncing;
     try {
         const d = await post(kwtAjax, {action: 'reload'});
         if (d.success) {
-            showMsg('kwt-cred-msg', 'Sync complete. Balance: ' + (d.balance !== undefined ? d.balance + ' credits' : '?'), 'success');
+            showMsg('kwt-cred-msg', L.sync_done.replace('%s', d.balance !== undefined ? d.balance : '?'), 'success');
             setTimeout(() => location.reload(), 1200);
         } else {
-            showMsg('kwt-cred-msg', d.error || 'Sync failed.', 'danger');
+            showMsg('kwt-cred-msg', d.error || L.sync_failed, 'danger');
         }
     } catch(e) {
-        showMsg('kwt-cred-msg', 'Request failed.', 'danger');
+        showMsg('kwt-cred-msg', L.request_failed, 'danger');
     }
     btn.disabled = false;
-    btn.textContent = 'Sync Balance & Sender IDs';
+    btn.textContent = L.sync_button;
 };
 
 window.kwtSaveSmsSettings = async function() {
@@ -316,9 +321,9 @@ window.kwtSaveSmsSettings = async function() {
     }
     try {
         const d = await post(kwtAjax, payload);
-        showMsg('kwt-sms-msg', d.success ? 'Settings saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+        showMsg('kwt-sms-msg', d.success ? L.settings_saved : (d.error || L.save_failed), d.success ? 'success' : 'danger');
     } catch(e) {
-        showMsg('kwt-sms-msg', 'Request failed.', 'danger');
+        showMsg('kwt-sms-msg', L.request_failed, 'danger');
     }
 };
 
@@ -329,9 +334,9 @@ window.kwtSaveAdminSettings = async function() {
             admin_phones:             document.getElementById('kwt-admin-phones').value,
             admin_evt_admin_new_order: document.getElementById('kwt-admin-evt-order').checked ? '1' : '0',
         });
-        showMsg('kwt-admin-msg', d.success ? 'Settings saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+        showMsg('kwt-admin-msg', d.success ? L.settings_saved : (d.error || L.save_failed), d.success ? 'success' : 'danger');
     } catch(e) {
-        showMsg('kwt-admin-msg', 'Request failed.', 'danger');
+        showMsg('kwt-admin-msg', L.request_failed, 'danger');
     }
 };
 
@@ -341,9 +346,9 @@ window.kwtSaveDebugSettings = async function() {
             action:            'save_settings',
             debug_log_enabled: document.getElementById('kwt-debug-log').checked ? '1' : '0',
         });
-        showMsg('kwt-debug-msg', d.success ? 'Settings saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+        showMsg('kwt-debug-msg', d.success ? L.settings_saved : (d.error || L.save_failed), d.success ? 'success' : 'danger');
     } catch(e) {
-        showMsg('kwt-debug-msg', 'Request failed.', 'danger');
+        showMsg('kwt-debug-msg', L.request_failed, 'danger');
     }
 };
 
@@ -358,15 +363,15 @@ window.kwtSaveAccess = async function() {
             document.querySelectorAll('.kwt-role-send').forEach(function (el) { el.checked = d.send_roles.indexOf(parseInt(el.value, 10)) !== -1; });
             document.querySelectorAll('.kwt-role-change').forEach(function (el) { el.checked = d.change_roles.indexOf(parseInt(el.value, 10)) !== -1; });
         }
-        showMsg('kwt-access-msg', d.success ? 'Access saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+        showMsg('kwt-access-msg', d.success ? L.access_saved : (d.error || L.save_failed), d.success ? 'success' : 'danger');
     } catch(e) {
-        showMsg('kwt-access-msg', 'Request failed.', 'danger');
+        showMsg('kwt-access-msg', L.request_failed, 'danger');
     }
 };
 
 window.kwtSendTestSms = async function() {
     const phone = document.getElementById('kwt-test-phone').value.trim();
-    if (!phone) { showMsg('kwt-test-msg', 'Enter a phone number.', 'danger'); return; }
+    if (!phone) { showMsg('kwt-test-msg', L.enter_phone, 'danger'); return; }
     const fd = new FormData();
     fd.append('token', kwtToken);
     fd.append('phone', phone);
@@ -375,16 +380,16 @@ window.kwtSendTestSms = async function() {
         const d = await r.json();
         if (d.success && d.account_test) {
             // The kwtSMS account's own Test mode turned this send into a test: say so, it was not delivered.
-            showMsg('kwt-test-msg', 'Test mode is on in your kwtSMS account: this SMS was queued as a test and not delivered. Its credits are held until you delete it from the Sending Queue. Turn Test mode off in your kwtSMS account to deliver.', 'info');
+            showMsg('kwt-test-msg', L.test_account_mode, 'info');
         } else if (d.success && d.test_mode) {
-            showMsg('kwt-test-msg', 'Test mode is on (Settings): the SMS was queued as a test and not delivered.', 'info');
+            showMsg('kwt-test-msg', L.test_module_mode, 'info');
         } else if (d.success) {
-            showMsg('kwt-test-msg', 'Test SMS sent successfully. Sent: ' + (d.sent || 1) + ' message(s).', 'success');
+            showMsg('kwt-test-msg', L.test_sent.replace('%s', d.sent || 1), 'success');
         } else {
-            showMsg('kwt-test-msg', 'Failed: ' + (d.error || 'Unknown error'), 'danger');
+            showMsg('kwt-test-msg', L.failed_because.replace('%s', d.error || L.unknown_error), 'danger');
         }
     } catch(e) {
-        showMsg('kwt-test-msg', 'Request failed.', 'danger');
+        showMsg('kwt-test-msg', L.request_failed, 'danger');
     }
 };
 })();

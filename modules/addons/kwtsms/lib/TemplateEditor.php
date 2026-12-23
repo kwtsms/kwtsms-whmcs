@@ -1,12 +1,14 @@
 <?php
 
 /**
- * FILE:      lib/TemplateEditor.php
+ * FILE:      modules/addons/kwtsms/lib/TemplateEditor.php
  * AUTHOR:    kwtSMS
- * WHAT:      The Templates tab actions on the stored SMS texts, English and Arabic.
- * WHY:       Reset to Defaults has to really put the default texts back.
- * USAGE:     TemplateEditor::save($_POST), reset(), arabicKeys().
- * DEPENDS:   Events, GatewayManager, TemplateParser.
+ * WHAT:      Writes the Templates tab: save the switches and texts, or put every default text back.
+ * WHY:       One place for what the tab may write, so the AJAX endpoint and the tests agree.
+ * USAGE:     TemplateEditor::save($_POST); TemplateEditor::reset(); TemplateEditor::arabicKeys().
+ * DEPENDS:   Events, TemplateParser, GatewayManager.
+ *
+ * @package kwtsms
  */
 
 declare(strict_types=1);

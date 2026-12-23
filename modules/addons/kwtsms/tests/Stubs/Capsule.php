@@ -51,13 +51,21 @@ if (!class_exists(Capsule::class)) {
                 /** @param list<string> $cols */
                 public function first(array $cols = []): ?object
                 {
+                    return $this->matching()[0] ?? null;
+                }
+
+                /** @return list<object> */
+                private function matching(): array
+                {
+                    $out = [];
                     foreach (Capsule::$records[$this->table] ?? [] as $row) {
                         foreach ($this->conds as $c => $v) {
                             if (!array_key_exists($c, $row)) {
                                 continue 2;
                             }
                             if (is_array($v)) {
-                                if ($v[0] === '>=' && strcmp((string) $row[$c], (string) $v[1]) >= 0) {
+                                $cmp = strcmp((string) $row[$c], (string) $v[1]);
+                                if (($v[0] === '>=' && $cmp >= 0) || ($v[0] === '!=' && $cmp !== 0)) {
                                     continue;
                                 }
                                 continue 2;
@@ -66,9 +74,53 @@ if (!class_exists(Capsule::class)) {
                                 continue 2;
                             }
                         }
-                        return (object) $row;
+                        $out[] = (object) $row;
                     }
-                    return null;
+                    return $out;
+                }
+
+                // list reads for the admin screens
+                public function whereDate(string $col, string $date): self
+                {
+                    return $this;
+                }
+
+                public function orderBy(string $col, string $direction = 'asc'): self
+                {
+                    return $this;
+                }
+
+                public function offset(int $value): self
+                {
+                    return $this;
+                }
+
+                public function limit(int $value): self
+                {
+                    return $this;
+                }
+
+                public function count(): int
+                {
+                    return count($this->matching());
+                }
+
+                /** @param list<string> $cols */
+                public function get(array $cols = []): object
+                {
+                    $rows = $this->matching();
+                    return new class ($rows) {
+                        /** @param list<object> $rows */
+                        public function __construct(private array $rows)
+                        {
+                        }
+
+                        /** @return list<object> */
+                        public function toArray(): array
+                        {
+                            return $this->rows;
+                        }
+                    };
                 }
 
                 public function value(string $col): ?string

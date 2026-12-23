@@ -27,117 +27,118 @@ try {
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
 <?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
-<div class="kwt-wrap">
+<div class="kwt-wrap" dir="<?= $h('dir') ?>" lang="<?= $h('lang_code') ?>">
 <?php include __DIR__ . '/_nav.php'; ?>
 
 <?php if (!$isConfigured): ?>
 <div class="kwt-alert kwt-alert-info">
-    Gateway not configured. <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:var(--kwt-primary);font-weight:700">Go to Settings</a> to enter your kwtSMS API credentials.
+    <?= $h('not_configured_alert', '<a href="' . htmlspecialchars($modulelink) . '&tab=settings" style="color:var(--kwt-primary);font-weight:700">' . $h('go_to_settings') . '</a>') ?>
 </div>
 <?php endif; ?>
 
 <?php if ($gateway_enabled !== '1' && $isConfigured): ?>
 <div class="kwt-alert kwt-alert-info">
-    Gateway is disabled. SMS notifications will not be sent until you enable it in <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:var(--kwt-primary);font-weight:700">Settings</a>.
+    <?= $h('disabled_alert', '<a href="' . htmlspecialchars($modulelink) . '&tab=settings" style="color:var(--kwt-primary);font-weight:700">' . $h('settings_tab_link') . '</a>') ?>
 </div>
 <?php endif; ?>
 
 <!-- Stat grid -->
 <div class="kwt-stat-grid">
     <div class="kwt-stat">
-        <div class="kwt-stat-label">Gateway</div>
+        <div class="kwt-stat-label"><?= $h('gateway_label') ?></div>
         <div class="kwt-stat-value" style="font-size:14px;margin-top:4px">
             <?php if ($gateway_enabled === '1'): ?>
-                <span class="kwt-badge kwt-badge-on">Active</span>
+                <span class="kwt-badge kwt-badge-on"><?= $h('active') ?></span>
             <?php else: ?>
-                <span class="kwt-badge kwt-badge-off">Disabled</span>
+                <span class="kwt-badge kwt-badge-off"><?= $h('disabled') ?></span>
             <?php endif; ?>
         </div>
     </div>
     <div class="kwt-stat">
-        <div class="kwt-stat-label">Test Mode</div>
+        <div class="kwt-stat-label"><?= $h('test_mode_label') ?></div>
         <div class="kwt-stat-value" style="font-size:14px;margin-top:4px">
             <?php if ($test_mode === '1'): ?>
-                <span class="kwt-badge kwt-badge-test">ON</span>
+                <span class="kwt-badge kwt-badge-test"><?= $h('on_badge') ?></span>
             <?php else: ?>
-                <span class="kwt-badge kwt-badge-warn">OFF</span>
+                <span class="kwt-badge kwt-badge-warn"><?= $h('off_badge') ?></span>
             <?php endif; ?>
         </div>
     </div>
     <div class="kwt-stat">
-        <div class="kwt-stat-label">Balance</div>
+        <div class="kwt-stat-label"><?= $h('balance_label') ?></div>
         <div class="kwt-stat-value"><?= $last_balance !== '' ? number_format((float) $last_balance, 2) : '-' ?></div>
-        <div style="font-size:11px;color:var(--kwt-text-faint);margin-top:4px">credits</div>
+        <div style="font-size:11px;color:var(--kwt-text-faint);margin-top:4px"><?= $h('credits_label') ?></div>
     </div>
     <div class="kwt-stat">
-        <div class="kwt-stat-label">Sent Today</div>
+        <div class="kwt-stat-label"><?= $h('sent_today') ?></div>
         <div class="kwt-stat-value"><?= $sentToday ?></div>
     </div>
     <div class="kwt-stat">
-        <div class="kwt-stat-label">Failed Today</div>
+        <div class="kwt-stat-label"><?= $h('failed_today') ?></div>
         <div class="kwt-stat-value" style="<?= $failedToday > 0 ? 'color:var(--kwt-danger)' : '' ?>"><?= $failedToday ?></div>
     </div>
     <div class="kwt-stat">
-        <div class="kwt-stat-label">Last Sync</div>
-        <div class="kwt-stat-value" style="font-size:13px"><?= $last_sync !== '' ? date('M j, H:i', strtotime($last_sync)) : '-' ?></div>
+        <div class="kwt-stat-label"><?= $h('last_sync_label') ?></div>
+        <div class="kwt-stat-value" style="font-size:13px"><span class="kwt-ltr"><?= $last_sync !== '' ? date($lang['date_time_comma'], strtotime($last_sync)) : '-' ?></span></div>
     </div>
 </div>
 
 <!-- Quick Actions -->
 <div class="kwt-card">
-    <div class="kwt-card-title">Quick Actions</div>
+    <div class="kwt-card-title"><?= $h('quick_actions') ?></div>
     <div class="kwt-actions-row">
-        <button class="btn-kwt-outline" id="kwt-btn-sync" data-kwt-need="sync" onclick="kwtQuickSync()" <?= !$isConfigured ? 'disabled title="Configure gateway first"' : '' ?>>
-            Sync Now
+        <button class="btn-kwt-outline" id="kwt-btn-sync" data-kwt-need="sync" onclick="kwtQuickSync()" <?= !$isConfigured ? 'disabled title="' . $h('configure_first') . '"' : '' ?>>
+            <?= $h('sync_now') ?>
         </button>
         <?php if ($gateway_enabled === '1'): ?>
-        <button class="btn-kwt-muted" onclick="kwtToggleGateway('0')">Disable Gateway</button>
+        <button class="btn-kwt-muted" onclick="kwtToggleGateway('0')"><?= $h('disable_gateway') ?></button>
         <?php else: ?>
-        <button class="btn-kwt" onclick="kwtToggleGateway('1')" <?= !$isConfigured ? 'disabled title="Configure gateway first"' : '' ?>>Enable Gateway</button>
+        <button class="btn-kwt" onclick="kwtToggleGateway('1')" <?= !$isConfigured ? 'disabled title="' . $h('configure_first') . '"' : '' ?>><?= $h('enable_gateway') ?></button>
         <?php endif; ?>
-        <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" class="btn-kwt-muted">Settings</a>
-        <a href="<?= htmlspecialchars($modulelink) ?>&tab=logs" class="btn-kwt-muted">View All Logs</a>
+        <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" class="btn-kwt-muted"><?= $h('settings_tab_link') ?></a>
+        <a href="<?= htmlspecialchars($modulelink) ?>&tab=logs" class="btn-kwt-muted"><?= $h('view_all_logs') ?></a>
     </div>
     <div id="kwt-dash-msg" class="kwt-msg"></div>
 </div>
 
 <!-- Recent Activity -->
 <div class="kwt-card">
-    <div class="kwt-card-title">Recent SMS Activity</div>
+    <div class="kwt-card-title"><?= $h('recent_activity') ?></div>
     <?php if (empty($recentLogs)): ?>
-    <p style="color:var(--kwt-text-muted);font-size:13px;margin:0">No SMS activity yet. Logs will appear here once your first message is sent.</p>
+    <p style="color:var(--kwt-text-muted);font-size:13px;margin:0"><?= $h('no_activity') ?></p>
     <?php else: ?>
+    <div style="overflow-x:auto">
     <table class="kwt-table">
         <thead>
             <tr>
-                <th>Time</th>
-                <th>Event</th>
-                <th>Phone</th>
-                <th>Type</th>
-                <th>Result</th>
-                <th>Balance After</th>
+                <th><?= $h('log_col_time') ?></th>
+                <th><?= $h('log_col_event') ?></th>
+                <th><?= $h('log_col_phone') ?></th>
+                <th><?= $h('log_col_type') ?></th>
+                <th><?= $h('log_col_result') ?></th>
+                <th><?= $h('log_col_balance') ?></th>
             </tr>
         </thead>
         <tbody>
         <?php foreach ($recentLogs as $row): ?>
             <tr>
-                <td style="color:var(--kwt-text-muted);white-space:nowrap"><?= htmlspecialchars(date('M j H:i', strtotime($row->created_at))) ?></td>
-                <td><code style="font-size:11px;color:var(--kwt-text-2)"><?= htmlspecialchars($row->event) ?></code></td>
-                <td style="font-family:monospace;font-size:12px"><?= htmlspecialchars($row->phone) ?></td>
+                <td style="color:var(--kwt-text-muted);white-space:nowrap"><span class="kwt-ltr"><?= htmlspecialchars(date($lang['date_time'], strtotime($row->created_at))) ?></span></td>
+                <td><code style="font-size:11px;color:var(--kwt-text-2)" dir="ltr"><?= htmlspecialchars($row->event) ?></code></td>
+                <td style="font-family:monospace;font-size:12px"><span class="kwt-ltr"><?= htmlspecialchars($row->phone) ?></span></td>
                 <td>
                     <?php if ($row->recipient_type === 'admin'): ?>
-                        <span class="kwt-badge kwt-badge-test" style="font-size:10px">Admin</span>
+                        <span class="kwt-badge kwt-badge-test" style="font-size:10px"><?= $h('type_admin') ?></span>
                     <?php else: ?>
-                        <span style="font-size:11px;color:var(--kwt-text-muted)">Client</span>
+                        <span style="font-size:11px;color:var(--kwt-text-muted)"><?= $h('type_customer') ?></span>
                     <?php endif; ?>
                 </td>
                 <td>
                     <?php if ($row->result === 'OK'): ?>
-                        <span class="kwt-result-ok">OK</span>
+                        <span class="kwt-result-ok"><?= $h('result_ok') ?></span>
                     <?php else: ?>
-                        <span class="kwt-result-err" title="<?= htmlspecialchars($row->error_code ?? '') ?>">FAIL</span>
+                        <span class="kwt-result-err" title="<?= htmlspecialchars($row->error_code ?? '') ?>"><?= $h('result_fail') ?></span>
                         <?php if ($row->error_code): ?>
-                            <span style="font-size:11px;color:var(--kwt-text-faint);margin-left:4px"><?= htmlspecialchars($row->error_code) ?></span>
+                            <span style="font-size:11px;color:var(--kwt-text-faint);margin-inline-start:4px" dir="ltr"><?= htmlspecialchars($row->error_code) ?></span>
                         <?php endif; ?>
                     <?php endif; ?>
                 </td>
@@ -146,15 +147,16 @@ try {
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
     <?php endif; ?>
 </div>
 
 <!-- Gateway info footer -->
 <?php if ($isConfigured): ?>
 <div style="font-size:12px;color:var(--kwt-text-faint);padding:0 4px">
-    Connected as <strong style="color:var(--kwt-text)"><?= htmlspecialchars($api_username) ?></strong>
-    &nbsp;|&nbsp; Sender: <strong style="color:var(--kwt-text)"><?= htmlspecialchars($selected_senderid ?: 'None selected') ?></strong>
-    &nbsp;|&nbsp; Country code: <strong style="color:var(--kwt-text)">+<?= htmlspecialchars($default_country_code ?: '965') ?></strong>
+    <?= $h('connected_as') ?> <strong class="kwt-ltr" style="color:var(--kwt-text)"><?= htmlspecialchars($api_username) ?></strong>
+    &nbsp;|&nbsp; <?= $h('sender_short') ?>: <strong class="kwt-ltr" style="color:var(--kwt-text)"><?= $selected_senderid !== '' ? htmlspecialchars($selected_senderid) : $h('none_selected') ?></strong>
+    &nbsp;|&nbsp; <?= $h('country_code_short') ?>: <strong class="kwt-ltr" style="color:var(--kwt-text)">+<?= htmlspecialchars($default_country_code ?: '965') ?></strong>
 </div>
 <?php endif; ?>
 
@@ -165,6 +167,7 @@ try {
 const kwtML    = <?= json_encode($modulelink) ?>;
 const kwtToken = <?= json_encode($whmcs_token) ?>;
 const kwtAjax  = kwtML + '&ajax=gateway_action';
+const L        = <?= \KwtSMS\WHMCS\Lang::js($lang, ['syncing', 'sync_done', 'sync_failed_because', 'unknown_error', 'request_failed', 'sync_now', 'failed_because']) ?>;
 
 function showMsg(el, msg, type) {
     el.style.display = 'block';
@@ -176,7 +179,7 @@ window.kwtQuickSync = async function() {
     const btn = document.getElementById('kwt-btn-sync');
     const msg = document.getElementById('kwt-dash-msg');
     btn.disabled = true;
-    btn.textContent = 'Syncing...';
+    btn.textContent = L.syncing;
     try {
         const fd = new FormData();
         fd.append('action', 'reload');
@@ -184,16 +187,16 @@ window.kwtQuickSync = async function() {
         const r = await fetch(kwtAjax, {method:'POST', body:fd});
         const d = await r.json();
         if (d.success) {
-            showMsg(msg, 'Sync complete. Balance: ' + (d.balance !== undefined ? d.balance + ' credits' : '?'), 'success');
+            showMsg(msg, L.sync_done.replace('%s', d.balance !== undefined ? d.balance : '?'), 'success');
             setTimeout(() => location.reload(), 1200);
         } else {
-            showMsg(msg, 'Sync failed: ' + (d.error || 'Unknown error'), 'danger');
+            showMsg(msg, L.sync_failed_because.replace('%s', d.error || L.unknown_error), 'danger');
         }
     } catch(e) {
-        showMsg(msg, 'Request failed.', 'danger');
+        showMsg(msg, L.request_failed, 'danger');
     }
     btn.disabled = false;
-    btn.textContent = 'Sync Now';
+    btn.textContent = L.sync_now;
 };
 
 window.kwtToggleGateway = async function(val) {
@@ -208,10 +211,10 @@ window.kwtToggleGateway = async function(val) {
         if (d.success) {
             location.reload();
         } else {
-            showMsg(msg, 'Failed: ' + (d.error || 'Unknown error'), 'danger');
+            showMsg(msg, L.failed_because.replace('%s', d.error || L.unknown_error), 'danger');
         }
     } catch(e) {
-        showMsg(msg, 'Request failed.', 'danger');
+        showMsg(msg, L.request_failed, 'danger');
     }
 };
 })();

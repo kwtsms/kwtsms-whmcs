@@ -13,15 +13,18 @@ if (!defined('WHMCS')) {
     die('This file cannot be accessed directly');
 }
 
+use KwtSMS\WHMCS\Lang;
 use KwtSMS\WHMCS\HookSupport;
 use KwtSMS\WHMCS\PayLinkAction;
 
 header('Content-Type: application/json');
 
+/** @var array<string, string> $lang screen strings, set by kwtsms_output() */
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    echo json_encode(['success' => false, 'error' => 'POST only.']);
+    echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'POST only.']));
     exit;
 }
 
-echo json_encode(PayLinkAction::handle($_POST, HookSupport::csrfToken(), (int) ($_SESSION['adminid'] ?? 0)));
+echo json_encode(Lang::reply($lang, PayLinkAction::handle($_POST, HookSupport::csrfToken(), (int) ($_SESSION['adminid'] ?? 0))));
 exit;

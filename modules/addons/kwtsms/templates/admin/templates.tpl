@@ -14,7 +14,7 @@ foreach ($events as $key => $meta) {
         'content' => GatewayManager::get('tpl_' . $key),
     ];
 }
-// client events have a second, Arabic text
+// client events also have an Arabic text; the fields are named after their setting without tpl_
 $arabicKeys = TemplateEditor::arabicKeys();
 $fields = [];
 foreach (array_keys($events) as $key) {
@@ -26,20 +26,19 @@ foreach (array_keys($events) as $key) {
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
 <?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
-<div class="kwt-wrap">
+<div class="kwt-wrap" dir="<?= $h('dir') ?>" lang="<?= $h('lang_code') ?>">
 <?php include __DIR__ . '/_nav.php'; ?>
 
 <?php /* Phase 1 notice replaced: the tab now lists every event */ ?>
 <div class="kwt-alert kwt-alert-info">
-    Each event has its own switch. Client events go to the client's phone in the client's language (Arabic or English);
-    admin alerts go to the admin phones and are switched on in the Integrations tab as well.
+    <?= $h('tpl_intro') ?>
 </div>
 
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">SMS Templates</div>
+    <div class="kwt-card-title"><?= $h('tpl_title') ?></div>
     <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
-        Customize the SMS text for each event. Use <code style="background:var(--kwt-line-soft);padding:2px 5px;border-radius:3px;font-size:12px">{placeholders}</code> to insert dynamic values.
-        Messages are billed per page: 160 chars (English) or 70 chars (Arabic).
+        <?= $h('tpl_help', '<code style="background:var(--kwt-line-soft);padding:2px 5px;border-radius:3px;font-size:12px">{placeholders}</code>') ?>
+        <?= $h('tpl_billing') ?>
     </p>
 
     <?php foreach ($events as $key => $meta): ?>
@@ -47,28 +46,27 @@ foreach (array_keys($events) as $key) {
     <div class="kwt-tpl-event" id="kwt-tpl-<?= $key ?>">
         <div class="kwt-tpl-event-header">
             <div>
-                <div class="kwt-tpl-event-title"><?= htmlspecialchars($meta['label']) ?></div>
-                <div class="kwt-tpl-event-desc"><?= htmlspecialchars($meta['description']) ?></div>
+                <div class="kwt-tpl-event-title"><?= $h('evt_' . $key) ?></div>
+                <div class="kwt-tpl-event-desc"><?= $h('evtd_' . $key) ?></div>
             </div>
-            <label class="kwt-switch" title="Enable or disable this event">
+            <label class="kwt-switch" title="<?= $h('tpl_switch_title') ?>">
                 <input type="checkbox" class="kwt-tpl-toggle" data-event="<?= $key ?>" <?= ($d['enabled'] ?? '1') !== '0' ? 'checked' : '' ?>>
                 <span class="kwt-slider"></span>
             </label>
         </div>
         <?php $hasArabic = in_array($key, $arabicKeys, true); ?>
-        <?php if ($hasArabic): ?><label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>">English</label><?php endif; ?>
+        <?php if ($hasArabic): ?><label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>"><?= $h('tpl_lang_en') ?></label><?php endif; ?>
         <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>" rows="3" dir="ltr"
-            placeholder="Enter SMS template text..."><?= htmlspecialchars($d['content'] ?? '') ?></textarea>
+            placeholder="<?= $h('tpl_ph_en') ?>"><?= htmlspecialchars($d['content'] ?? '') ?></textarea>
+        <div class="kwt-char-count"><?= $h('tpl_chars', '<span id="kwt-tpl-chars-' . $key . '">0</span>') ?></div>
         <?php if ($hasArabic): ?>
-        <div class="kwt-char-count"><span id="kwt-tpl-chars-<?= $key ?>">0</span> chars</div>
-        <label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>_ar">Arabic</label>
+        <label class="kwt-tpl-lang" for="kwt-tpl-content-<?= $key ?>_ar"><?= $h('tpl_lang_ar') ?></label>
         <textarea class="kwt-tpl-textarea" id="kwt-tpl-content-<?= $key ?>_ar" rows="3" dir="rtl" lang="ar"
-            placeholder="Enter the Arabic SMS text..."><?= htmlspecialchars(GatewayManager::get('tpl_' . $key . '_ar')) ?></textarea>
-        <div class="kwt-char-count"><span id="kwt-tpl-chars-<?= $key ?>_ar">0</span> chars</div>
+            placeholder="<?= $h('tpl_ph_ar') ?>"><?= htmlspecialchars(GatewayManager::get('tpl_' . $key . '_ar')) ?></textarea>
+        <div class="kwt-char-count"><?= $h('tpl_chars', '<span id="kwt-tpl-chars-' . $key . '_ar">0</span>') ?></div>
         <?php endif; ?>
-        <div class="kwt-char-count">
-            <?php if (!$hasArabic): ?><span id="kwt-tpl-chars-<?= $key ?>">0</span> chars &nbsp;|&nbsp;<?php endif; ?>
-            Placeholders:
+        <div class="kwt-tpl-ph-list">
+            <?= $h('tpl_placeholders') ?>
             <?php foreach ($meta['placeholders'] as $ph): ?>
                 <code class="kwt-ph"><?= htmlspecialchars($ph) ?></code>
             <?php endforeach; ?>
@@ -77,43 +75,44 @@ foreach (array_keys($events) as $key) {
     <?php endforeach; ?>
 
     <div class="kwt-actions-row" style="margin-top:20px">
-        <button class="btn-kwt" onclick="kwtSaveTemplates()">Save All Templates</button>
-        <button class="btn-kwt-muted" onclick="kwtResetTemplates()" title="Restore default template text for all events">Reset to Defaults</button>
+        <button class="btn-kwt" onclick="kwtSaveTemplates()"><?= $h('tpl_save') ?></button>
+        <button class="btn-kwt-muted" onclick="kwtResetTemplates()" title="<?= $h('tpl_reset_title') ?>"><?= $h('tpl_reset') ?></button>
     </div>
     <div id="kwt-tpl-msg" class="kwt-msg"></div>
 </div>
 
 <!-- Placeholder Reference -->
 <div class="kwt-card">
-    <div class="kwt-card-title">Placeholder Reference</div>
+    <div class="kwt-card-title"><?= $h('ph_reference') ?></div>
+    <div style="overflow-x:auto">
     <table class="kwt-ph-table">
         <thead>
             <tr>
-                <th>Placeholder</th>
-                <th>Description</th>
-                <th>Events</th>
+                <th><?= $h('ph_col_name') ?></th>
+                <th><?= $h('ph_col_desc') ?></th>
+                <th><?= $h('ph_col_events') ?></th>
             </tr>
         </thead>
         <tbody>
-            <tr><td><code class="kwt-ph">{firstname}</code></td><td>Client first name</td><td>All client events</td></tr>
-            <tr><td><code class="kwt-ph">{fullname}</code></td><td>Client full name (first + last)</td><td>All events</td></tr>
-            <tr><td><code class="kwt-ph">{invoiceid}</code></td><td>Invoice number</td><td>Invoice Paid</td></tr>
-            <tr><td><code class="kwt-ph">{invoiceamount}</code></td><td>Invoice total with currency symbol</td><td>Invoice Paid</td></tr>
-            <tr><td><code class="kwt-ph">{invoiceduedate}</code></td><td>Invoice due date</td><td>Invoice Paid</td></tr>
-            <tr><td><code class="kwt-ph">{paylink}</code></td><td>Link to pay the invoice (the invoice page when the site has no pay link)</td><td>Invoice Created, Invoice Payment Reminder, Invoice Pay Link</td></tr>
-            <tr><td><code class="kwt-ph">{orderid}</code></td><td>Order ID</td><td>New Order (Admin), Order Confirmation</td></tr>
-            <?php /* reference rows for the 1.1.0 placeholders */ ?>
-            <tr><td><code class="kwt-ph">{ordertotal}</code></td><td>Order total with currency symbol</td><td>Order Confirmation</td></tr>
-            <tr><td><code class="kwt-ph">{servicename}</code></td><td>Product name, plus the domain when the service has one</td><td>Service events, Cancellation (Admin)</td></tr>
-            <tr><td><code class="kwt-ph">{productname}</code></td><td>Product name</td><td>Service events</td></tr>
-            <tr><td><code class="kwt-ph">{servicedomain}</code></td><td>Service domain (may be empty)</td><td>Service events</td></tr>
-            <tr><td><code class="kwt-ph">{ticketid}</code></td><td>Ticket number the client sees</td><td>Ticket Reply, New Ticket (Admin)</td></tr>
-            <tr><td><code class="kwt-ph">{ticketsubject}</code></td><td>Ticket subject, cut to 40 characters</td><td>Ticket Reply</td></tr>
-            <tr><td><code class="kwt-ph">{department}</code></td><td>Support department name</td><td>New Ticket (Admin)</td></tr>
-            <tr><td><code class="kwt-ph">{domain}</code></td><td>Domain name</td><td>Domain Registered, Domain Renewed</td></tr>
-            <tr><td><code class="kwt-ph">{canceltype}</code></td><td>Immediate or End of Billing Period</td><td>Cancellation Request (Admin)</td></tr>
+            <tr><td><code class="kwt-ph">{firstname}</code></td><td><?= $h('phd_firstname') ?></td><td><?= $h('phe_all_client') ?></td></tr>
+            <tr><td><code class="kwt-ph">{fullname}</code></td><td><?= $h('phd_fullname_long') ?></td><td><?= $h('phe_all') ?></td></tr>
+            <tr><td><code class="kwt-ph">{invoiceid}</code></td><td><?= $h('phd_invoiceid') ?></td><td><?= $h('phe_invoice_paid') ?></td></tr>
+            <tr><td><code class="kwt-ph">{invoiceamount}</code></td><td><?= $h('phd_invoiceamount') ?></td><td><?= $h('phe_invoice_paid') ?></td></tr>
+            <tr><td><code class="kwt-ph">{invoiceduedate}</code></td><td><?= $h('phd_invoiceduedate') ?></td><td><?= $h('phe_invoice_paid') ?></td></tr>
+            <tr><td><code class="kwt-ph">{paylink}</code></td><td><?= $h('phd_paylink') ?></td><td><?= $h('phe_paylink') ?></td></tr>
+            <tr><td><code class="kwt-ph">{orderid}</code></td><td><?= $h('phd_orderid') ?></td><td><?= $h('phe_order') ?></td></tr>
+            <tr><td><code class="kwt-ph">{ordertotal}</code></td><td><?= $h('phd_ordertotal') ?></td><td><?= $h('phe_order_confirmation') ?></td></tr>
+            <tr><td><code class="kwt-ph">{servicename}</code></td><td><?= $h('phd_servicename') ?></td><td><?= $h('phe_service_cancel') ?></td></tr>
+            <tr><td><code class="kwt-ph">{productname}</code></td><td><?= $h('phd_productname') ?></td><td><?= $h('phe_service') ?></td></tr>
+            <tr><td><code class="kwt-ph">{servicedomain}</code></td><td><?= $h('phd_servicedomain') ?></td><td><?= $h('phe_service') ?></td></tr>
+            <tr><td><code class="kwt-ph">{ticketid}</code></td><td><?= $h('phd_ticketid') ?></td><td><?= $h('phe_ticket') ?></td></tr>
+            <tr><td><code class="kwt-ph">{ticketsubject}</code></td><td><?= $h('phd_ticketsubject') ?></td><td><?= $h('phe_ticket_reply') ?></td></tr>
+            <tr><td><code class="kwt-ph">{department}</code></td><td><?= $h('phd_department') ?></td><td><?= $h('phe_new_ticket') ?></td></tr>
+            <tr><td><code class="kwt-ph">{domain}</code></td><td><?= $h('phd_domain') ?></td><td><?= $h('phe_domain') ?></td></tr>
+            <tr><td><code class="kwt-ph">{canceltype}</code></td><td><?= $h('phd_canceltype') ?></td><td><?= $h('phe_cancel') ?></td></tr>
         </tbody>
     </table>
+    </div>
 </div>
 
 </div>
@@ -123,6 +122,8 @@ foreach (array_keys($events) as $key) {
 const kwtML    = <?= json_encode($modulelink) ?>;
 const kwtToken = <?= json_encode($whmcs_token) ?>;
 const kwtAjax  = kwtML + '&ajax=gateway_action';
+
+const L        = <?= \KwtSMS\WHMCS\Lang::js($lang, ['tpl_saved', 'save_failed', 'request_failed', 'tpl_reset_confirm', 'tpl_reset_done', 'tpl_reset_failed']) ?>;
 
 // Char count live updates
 const events = <?= json_encode(array_keys($events)) ?>;
@@ -160,14 +161,14 @@ window.kwtSaveTemplates = async function() {
     try {
         const r = await fetch(kwtAjax, {method: 'POST', body: fd});
         const d = await r.json();
-        showMsg(d.success ? 'Templates saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+        showMsg(d.success ? L.tpl_saved : (d.error || L.save_failed), d.success ? 'success' : 'danger');
     } catch(e) {
-        showMsg('Request failed.', 'danger');
+        showMsg(L.request_failed, 'danger');
     }
 };
 
 window.kwtResetTemplates = async function() {
-    if (!confirm('Reset all templates to their default text? Your customizations will be lost.')) return;
+    if (!confirm(L.tpl_reset_confirm)) return;
     const fd = new FormData();
     fd.append('token', kwtToken);
     fd.append('action', 'reset_templates');
@@ -175,7 +176,7 @@ window.kwtResetTemplates = async function() {
         const r = await fetch(kwtAjax, {method: 'POST', body: fd});
         const d = await r.json();
         if (!d.success) {
-            showMsg(d.error || 'Reset failed.', 'danger');
+            showMsg(d.error || L.tpl_reset_failed, 'danger');
             return;
         }
         fields.forEach(function(evt) {
@@ -185,9 +186,9 @@ window.kwtResetTemplates = async function() {
                 ta.dispatchEvent(new Event('input'));
             }
         });
-        showMsg('All templates are back to their default text.', 'success');
+        showMsg(L.tpl_reset_done, 'success');
     } catch(e) {
-        showMsg('Request failed.', 'danger');
+        showMsg(L.request_failed, 'danger');
     }
 };
 })();
