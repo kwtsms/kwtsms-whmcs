@@ -71,7 +71,8 @@ class SmsHelper
         }
 
         $phonesArray = is_array($phones) ? $phones : [$phones];
-        $defaultCountryCode = ltrim(GatewayManager::get('default_country_code'), '0');
+        // digits only: the setting may hold "+965", "00965" or Arabic digits
+        $defaultCountryCode = self::countryCodeDigits(GatewayManager::get('default_country_code'));
         $coverageCSV = GatewayManager::get('coverage_cache');
         $coveredPrefixes = $coverageCSV !== '' ? array_filter(array_map('trim', explode(',', $coverageCSV))) : [];
 
@@ -194,6 +195,12 @@ class SmsHelper
             // The answer says "test": true when the kwtSMS account's own Test mode queued a live send as a test.
             'account_test' => $result === 'OK' && !$testMode && ($apiReply['test'] ?? false) === true,
         ];
+    }
+
+    /** Country code as plain digits, without "+" or leading zeros. */
+    public static function countryCodeDigits(string $code): string
+    {
+        return ltrim((string) preg_replace('/\D/', '', strtr($code, PhoneUtils::DIGITS_MAP)), '0');
     }
 
     /**

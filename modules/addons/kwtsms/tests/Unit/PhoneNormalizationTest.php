@@ -60,4 +60,12 @@ class PhoneNormalizationTest extends TestCase
         $result = SmsHelper::normalizePhone('00099912345678', '999');
         $this->assertStringStartsWith('999', $result);
     }
+
+    public function testCountryCodeIsPlainDigits(): void
+    {
+        foreach (['999', '+999', '00999', ' 999 ', "+\u{0669}\u{0669}\u{0669}"] as $code) {
+            $this->assertSame('999', SmsHelper::countryCodeDigits($code));
+        }
+        $this->assertSame('', SmsHelper::countryCodeDigits(''));
+    }
 }

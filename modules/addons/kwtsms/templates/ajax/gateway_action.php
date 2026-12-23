@@ -78,7 +78,11 @@ switch ($action) {
         $allowed = array_values(array_unique(array_merge($allowed, Events::adminGateKeys())));
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
-                GatewayManager::set($key, trim(htmlspecialchars_decode((string) $_POST[$key], ENT_QUOTES)));
+                $value = trim(htmlspecialchars_decode((string) $_POST[$key], ENT_QUOTES));
+                if ($key === 'default_country_code') {
+                    $value = \KwtSMS\WHMCS\SmsHelper::countryCodeDigits($value);
+                }
+                GatewayManager::set($key, $value);
             }
         }
         echo json_encode(['success' => true]);
