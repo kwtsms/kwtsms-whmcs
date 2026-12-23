@@ -7,6 +7,7 @@
 - The Arabic text of each client SMS can be edited.
 
 ### Fixed
+- Names in SMS are sent without links and are cut to 30 characters.
 - Bug fixes.
 
 ## [1.2.5] - 2026-12-20

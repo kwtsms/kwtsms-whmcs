@@ -102,6 +102,8 @@ class HookSupport
             return null;
         }
         $product = (string) (Capsule::table('tblproducts')->where('id', (int) $service->packageid)->value('name') ?? '');
+        // Cleaned here, not in {servicename} as a whole: the domain in it must stay as it is.
+        $product = NameCleaner::title(htmlspecialchars_decode($product, ENT_QUOTES));
         $domain = trim((string) ($service->domain ?? ''));
         return [
             'userid'      => (int) $service->userid,
