@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- Arabic admin screens.
+- The Arabic text of each client SMS can be edited.
+
+### Fixed
+- Bug fixes.
+
 ## [1.2.5] - 2026-12-20
 
 - Bug fixes.
