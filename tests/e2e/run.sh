@@ -15,7 +15,7 @@ Usage: tests/e2e/run.sh [-h] [--upgrade-from VERSION] [--roles] [--keep] [--php 
 
 Runs the kwtSMS WHMCS end-to-end tests on a fresh WHMCS in Docker (http://localhost:8080).
 
-  WHMCS_ZIP              WHMCS full release zip (root folder "whmcs/"), e.g. whmcs_v910_full.zip
+  WHMCS_ZIP              WHMCS full release zip (with or without root folder "whmcs/"), e.g. whmcs_v910_full.zip
   ENV_FILE               file with KEY=value lines (never printed):
                            WHMCS_LICENSE       WHMCS licence key (a dev licence bound to localhost works)
                            KWTSMS_USERNAME     kwtSMS API username
@@ -92,6 +92,10 @@ if [ -d "$WORK/site" ] && docker image inspect "$IMG" >/dev/null 2>&1; then
 fi
 step "WHMCS files"
 rm -rf "$WORK/site" && mkdir -p "$WORK/site" && unzip -q "$WHMCS_ZIP" -d "$WORK/site"
+# the release zips from releases.whmcs.com have no root folder
+if [ ! -d "$WORK/site/whmcs" ] && [ -f "$WORK/site/init.php" ]; then
+  mv "$WORK/site" "$WORK/whmcs" && mkdir "$WORK/site" && mv "$WORK/whmcs" "$WORK/site/whmcs"
+fi
 [ -f "$WORK/site/whmcs/init.php" ] || { echo "zip has no whmcs/init.php"; exit 2; }
 
 if [ -n "$UPGRADE_FROM" ]; then
