@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Gateway login: a connection problem now says so, instead of "Check your credentials".
+
 ## [1.2.5] - 2026-12-20
 
 - Bug fixes.
