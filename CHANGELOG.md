@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
+
 ## [1.2.5] - 2026-12-20
 
 - Bug fixes.
