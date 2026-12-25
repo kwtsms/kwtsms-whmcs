@@ -100,6 +100,11 @@ class Lang
                     $answer['error'] = $lang[$key] ?? $english;
                     break;
                 }
+                // the reason from kwtSMS follows a fixed start: translate the start, keep the reason
+                if (str_starts_with($key, 'err_start_') && str_starts_with($answer['error'], $english . ' ')) {
+                    $answer['error'] = ($lang[$key] ?? $english) . substr($answer['error'], strlen($english));
+                    break;
+                }
             }
         }
         return $answer;

@@ -144,6 +144,13 @@ class AdminScreensTest extends TestCase
         foreach (array_unique($errors) as $error) {
             $this->assertNotSame($error, Lang::reply($arabic, ['error' => $error])['error'], "not translated: $error");
         }
+        // a login error keeps the reason after the translated start
+        $reply = fn (string $error): string => Lang::reply($arabic, ['error' => $error])['error'];
+        $this->assertSame($arabic['err_start_connect'] . ' (Network error: timeout)', $reply(
+            'Could not connect to kwtSMS. Your login was not checked. Try again in a minute. (Network error: timeout)'
+        ));
+        $this->assertSame($arabic['err_start_login'] . ' Account blocked', $reply('Login failed. Account blocked'));
+        $this->assertSame($arabic['err_login'], $reply('Login failed. Check your credentials.'));
         // a code we have no text for stays as it is
         $this->assertSame('ERR099', Lang::reply($arabic, ['error' => 'ERR099'])['error']);
     }
