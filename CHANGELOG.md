@@ -8,6 +8,7 @@
 
 ### Changed
 - Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
+- Gateway login: a connection problem now says so, instead of "Check your credentials".
 
 ### Fixed
 - Names in SMS are sent without links and are cut to 30 characters.

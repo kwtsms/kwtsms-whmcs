@@ -56,6 +56,23 @@ class GatewayManager
     }
 
     /**
+     * Text for a failed login. A connection problem must not read as a wrong password.
+     *
+     * @param string $reason Error text from the client library's verify().
+     */
+    public static function loginError(string $reason): string
+    {
+        // The library's text for a wrong login names environment variables, which WHMCS does not use.
+        if ($reason === '' || strpos($reason, 'KWTSMS_USERNAME') !== false) {
+            return 'Login failed. Check your credentials.';
+        }
+        if (preg_match('/^(Network error|Empty response|Invalid JSON|Failed to initialize)/', $reason)) {
+            return 'Could not connect to kwtSMS. Your login was not checked. Try again in a minute. (' . $reason . ')';
+        }
+        return 'Login failed. ' . $reason;
+    }
+
+    /**
      * Authenticate with kwtSMS API. On success, fetch and cache senderids + coverage.
      * Returns success flag, balance, CSV caches, and error message if any.
      *
@@ -67,10 +84,11 @@ class GatewayManager
             // app token for the User-Agent
             $client = new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
 
-            $balance = $client->balance();
+            // verify() also says why it failed; balance() gives only null
+            [$ok, $balance, $reason] = $client->verify();
 
-            if ($balance === null) {
-                return ['success' => false, 'error' => 'Login failed. Check your credentials.'];
+            if (!$ok) {
+                return ['success' => false, 'error' => self::loginError((string) $reason)];
             }
 
             // Save credentials and balance
@@ -113,7 +131,7 @@ class GatewayManager
             ];
         } catch (\Exception $e) {
             Logger::logDebug('error', __METHOD__, 'Login exception: ' . $e->getMessage());
-            return ['success' => false, 'error' => 'Login failed. Check your credentials.'];
+            return ['success' => false, 'error' => 'Login failed because of an error on this server. See the debug log.'];
         }
     }
 
