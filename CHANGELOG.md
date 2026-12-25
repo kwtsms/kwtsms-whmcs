@@ -6,6 +6,9 @@
 - Arabic admin screens.
 - The Arabic text of each client SMS can be edited.
 
+### Changed
+- Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
+
 ### Fixed
 - Names in SMS are sent without links and are cut to 30 characters.
 - Bug fixes.
