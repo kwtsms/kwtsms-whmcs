@@ -167,10 +167,14 @@ class SmsHelper
 
             if (isset($response['result']) && $response['result'] === 'OK') {
                 $result = 'OK';
+                GatewayManager::noteLoginAnswer('');
                 $msgid = $response['msg-id'] ?? null;
                 $balanceAfter = isset($response['balance-after']) ? (float) $response['balance-after'] : null;
             } else {
                 $errorCode = $response['code'] ?? 'UNKNOWN';
+                if ($errorCode === 'ERR003') {
+                    GatewayManager::noteLoginAnswer('ERR003');
+                }
             }
         } catch (\Exception $e) {
             $apiReply = ['exception' => $e->getMessage()];

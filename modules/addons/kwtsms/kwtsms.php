@@ -249,6 +249,7 @@ function kwtsms_output(array $vars): void
         'selected_senderid'    => GatewayManager::get('selected_senderid'),
         'senderids_cache'      => GatewayManager::get('senderids_cache'),
         'api_username'         => GatewayManager::get('api_username'), // display only, not password
+        'loginRefused'         => GatewayManager::isConfigured() && GatewayManager::get('login_refused') === '1',
         'default_country_code' => GatewayManager::get('default_country_code'),
         'debug_log_enabled'    => GatewayManager::get('debug_log_enabled'),
         'admin_phones'         => GatewayManager::get('admin_phones'),

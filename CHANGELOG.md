@@ -11,6 +11,7 @@
 - Gateway login: a connection problem now says so, instead of "Check your credentials".
 
 ### Fixed
+- The admin pages say it when kwtSMS refuses the saved login. Before, they still showed Connected.
 - Names in SMS are sent without links and are cut to 30 characters.
 - Bug fixes.
 

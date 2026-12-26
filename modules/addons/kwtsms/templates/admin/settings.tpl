@@ -19,9 +19,12 @@ if ($senderids_cache !== '') {
 <!-- Gateway Credentials -->
 <div class="kwt-card" id="kwt-cred-card" data-kwt-need="change">
     <div class="kwt-card-title"><?= $h('credentials_title') ?></div>
-    <?php if (!$isConfigured): ?>
+    <?php if ($loginRefused): ?>
+    <div class="kwt-alert kwt-alert-danger" id="kwt-login-refused"><?= $h('code_err003') ?></div>
+    <?php endif; ?>
+    <?php if (!$isConfigured || $loginRefused): ?>
     <!-- Login form -->
-    <div id="kwt-login-form">
+    <div id="kwt-login-form"<?= $loginRefused ? ' style="margin-bottom:20px"' : '' ?>>
         <div class="kwt-form-group">
             <label for="kwt-username"><?= $h('api_username_label') ?></label>
             <input type="text" id="kwt-username" name="username" placeholder="<?= $h('api_username_ph') ?>" autocomplete="off" dir="ltr">
@@ -34,13 +37,14 @@ if ($senderids_cache !== '') {
         <button class="btn-kwt" id="kwt-login-btn" onclick="kwtLogin()"><?= $h('connect_button') ?></button>
         <div id="kwt-login-msg" class="kwt-msg"></div>
     </div>
-    <?php else: ?>
+    <?php endif; ?>
+    <?php if ($isConfigured): ?>
     <!-- Connected state -->
     <div id="kwt-connected-state">
         <table style="font-size:13px;border-collapse:collapse">
             <tr>
                 <td style="padding:4px 0;color:var(--kwt-text-muted);width:140px;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px"><?= $h('status_label') ?></td>
-                <td><span class="kwt-badge kwt-badge-on"><?= $h('connected') ?></span></td>
+                <td><?php if ($loginRefused): ?><span class="kwt-badge kwt-badge-off"><?= $h('login_refused_badge') ?></span><?php else: ?><span class="kwt-badge kwt-badge-on"><?= $h('connected') ?></span><?php endif; ?></td>
             </tr>
             <tr>
                 <td style="padding:4px 0;color:var(--kwt-text-muted);font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.3px"><?= $h('username_label') ?></td>

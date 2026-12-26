@@ -36,6 +36,12 @@ try {
 </div>
 <?php endif; ?>
 
+<?php if ($loginRefused): ?>
+<div class="kwt-alert kwt-alert-danger" id="kwt-login-refused">
+    <?= $h('code_err003') ?> <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:inherit;font-weight:700"><?= $h('settings_tab_link') ?></a>
+</div>
+<?php endif; ?>
+
 <?php if ($gateway_enabled !== '1' && $isConfigured): ?>
 <div class="kwt-alert kwt-alert-info">
     <?= $h('disabled_alert', '<a href="' . htmlspecialchars($modulelink) . '&tab=settings" style="color:var(--kwt-primary);font-weight:700">' . $h('settings_tab_link') . '</a>') ?>
@@ -152,7 +158,7 @@ try {
 </div>
 
 <!-- Gateway info footer -->
-<?php if ($isConfigured): ?>
+<?php if ($isConfigured && !$loginRefused): ?>
 <div style="font-size:12px;color:var(--kwt-text-faint);padding:0 4px">
     <?= $h('connected_as') ?> <strong class="kwt-ltr" style="color:var(--kwt-text)"><?= htmlspecialchars($api_username) ?></strong>
     &nbsp;|&nbsp; <?= $h('sender_short') ?>: <strong class="kwt-ltr" style="color:var(--kwt-text)"><?= $selected_senderid !== '' ? htmlspecialchars($selected_senderid) : $h('none_selected') ?></strong>

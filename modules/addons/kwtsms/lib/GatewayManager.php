@@ -96,6 +96,7 @@ class GatewayManager
             self::set('api_password', $password);
             self::set('last_balance', (string) $balance);
             self::set('last_sync', date('Y-m-d H:i:s'));
+            self::noteLoginAnswer('');
 
             // Fetch and cache sender IDs
             $senderidResult = $client->senderids();
@@ -142,7 +143,7 @@ class GatewayManager
     {
         $keys = [
             'api_username', 'api_password', 'last_balance', 'last_sync',
-            'senderids_cache', 'coverage_cache', 'selected_senderid',
+            'senderids_cache', 'coverage_cache', 'selected_senderid', 'login_refused',
         ];
         foreach ($keys as $key) {
             self::set($key, '');
@@ -155,7 +156,7 @@ class GatewayManager
      *
      * @return array{success: bool, balance?: float, senderids?: string, coverage?: string, error?: string}
      */
-    public static function reload(): array
+    public static function reload(?KwtSMS $client = null): array
     {
         $username = self::get('api_username');
         $password = self::get('api_password');
@@ -166,14 +167,20 @@ class GatewayManager
 
         try {
             // app token for the User-Agent
-            $client = new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
+            $client ??= new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
 
             $balance = $client->balance();
-            if ($balance !== null) {
-                self::set('last_balance', (string) $balance);
-            }
-
             $senderidResult = $client->senderids();
+            if ($balance === null) {
+                // balance() gives only null; the Sender ID answer has the reason.
+                // last_sync stays: it is the time of the last good sync.
+                $code = (string) ($senderidResult['code'] ?? '');
+                self::noteLoginAnswer($code);
+                return ['success' => false, 'error' => preg_match('/^ERR\d{3}$/', $code) ? $code : 'Reload failed.'];
+            }
+            self::set('last_balance', (string) $balance);
+            self::noteLoginAnswer('');
+
             if (isset($senderidResult['result']) && $senderidResult['result'] === 'OK' && isset($senderidResult['senderids'])) {
                 self::set('senderids_cache', implode(',', (array) $senderidResult['senderids']));
             }
@@ -187,7 +194,7 @@ class GatewayManager
 
             return [
                 'success'   => true,
-                'balance'   => $balance ?? 0.0,
+                'balance'   => $balance,
                 'senderids' => self::get('senderids_cache'),
                 'coverage'  => self::get('coverage_cache'),
             ];
@@ -218,6 +225,21 @@ class GatewayManager
             ['module' => self::MODULE, 'setting' => $key],
             ['value' => $value]
         );
+    }
+
+    /**
+     * Remember if kwtSMS refuses the saved login, so the admin pages can say it.
+     *
+     * @param string $code '' after a good answer, else the kwtSMS error code. Other codes change nothing.
+     */
+    public static function noteLoginAnswer(string $code): void
+    {
+        if ($code === '' || $code === 'ERR003') {
+            $value = $code === '' ? '' : '1';
+            if (self::get('login_refused') !== $value) {
+                self::set('login_refused', $value);
+            }
+        }
     }
 
     /**
