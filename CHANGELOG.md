@@ -9,10 +9,10 @@
 ### Changed
 - Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
 - Gateway login: a connection problem now says so, instead of "Check your credentials".
+- A notice shows on the admin pages when kwtSMS refuses the saved login.
+- Names in SMS are sent without links and are cut to 30 characters.
 
 ### Fixed
-- The admin pages say it when kwtSMS refuses the saved login. Before, they still showed Connected.
-- Names in SMS are sent without links and are cut to 30 characters.
 - Bug fixes.
 
 ## [1.2.5] - 2026-12-20
