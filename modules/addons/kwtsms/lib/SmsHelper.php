@@ -112,7 +112,8 @@ class SmsHelper
         // A client on a web page waits for one call only: the send updates the balance too.
         $clientWaits = self::clientWaits($event, PHP_SAPI, (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
 
-        if (!($clientWaits && $lastBalance > 0) && self::balanceSyncDue(GatewayManager::get('last_sync'), GatewayManager::get('balance_sync_tried'), $now)) {
+        $syncDue = self::balanceSyncDue(GatewayManager::get('last_sync'), GatewayManager::get('balance_sync_tried'), $now);
+        if (!($clientWaits && $lastBalance > 0) && $syncDue) {
             GatewayManager::set('balance_sync_tried', (string) $now);
             // Cache is stale: fetch fresh balance from API
             $username = GatewayManager::get('api_username');
@@ -155,7 +156,11 @@ class SmsHelper
 
         try {
             if ($clientWaits && time() - self::$silentSince < self::SILENT_SECONDS) {
-                $response = ['result' => 'ERROR', 'code' => 'NOT_TRIED', 'description' => 'Not sent: kwtSMS did not answer the call before.'];
+                $response = [
+                    'result' => 'ERROR',
+                    'code' => 'NOT_TRIED',
+                    'description' => 'Not sent: kwtSMS did not answer the call before.',
+                ];
             } else {
                 if ($clientWaits) {
                     $client->setTimeout(self::CLIENT_TIMEOUT);
