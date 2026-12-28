@@ -110,7 +110,7 @@ class SmsHelper
         $now = time();
 
         // A client on a web page waits for one call only: the send updates the balance too.
-        $clientWaits = self::clientWaits($event, PHP_SAPI);
+        $clientWaits = self::clientWaits($event, PHP_SAPI, (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
 
         if (!($clientWaits && $lastBalance > 0) && self::balanceSyncDue(GatewayManager::get('last_sync'), GatewayManager::get('balance_sync_tried'), $now)) {
             GatewayManager::set('balance_sync_tried', (string) $now);
@@ -230,11 +230,12 @@ class SmsHelper
     }
 
     /**
-     * True when a person waits for the page. The cron and the test SMS keep the normal time limit.
+     * True when a person waits for the page. The cron, also when it is started by web address, and the
+     * test SMS keep the normal time limit.
      */
-    public static function clientWaits(string $event, string $sapi): bool
+    public static function clientWaits(string $event, string $sapi, string $script = ''): bool
     {
-        return $sapi !== 'cli' && $event !== 'gateway_test';
+        return $sapi !== 'cli' && $event !== 'gateway_test' && basename($script) !== 'cron.php';
     }
 
     /**
