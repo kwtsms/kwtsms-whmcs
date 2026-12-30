@@ -39,6 +39,14 @@ use KwtSMS\PhoneUtils;
 
 class SmsHelper
 {
+    /** Longest time in seconds for one call while a client waits for the page. */
+    private const CLIENT_TIMEOUT = 5;
+
+    /** After a call without an answer, no new call for a waiting client for this many seconds. */
+    private const SILENT_SECONDS = 60;
+
+    private static int $silentSince = 0;
+
     /**
      * Send SMS through the full pipeline.
      *
@@ -71,7 +79,8 @@ class SmsHelper
         }
 
         $phonesArray = is_array($phones) ? $phones : [$phones];
-        $defaultCountryCode = ltrim(GatewayManager::get('default_country_code'), '0');
+        // digits only: the setting may hold "+965", "00965" or Arabic digits
+        $defaultCountryCode = self::countryCodeDigits(GatewayManager::get('default_country_code'));
         $coverageCSV = GatewayManager::get('coverage_cache');
         $coveredPrefixes = $coverageCSV !== '' ? array_filter(array_map('trim', explode(',', $coverageCSV))) : [];
 
@@ -100,13 +109,20 @@ class SmsHelper
         $lastBalance = (float) GatewayManager::get('last_balance');
         $now = time();
 
-        if (self::balanceSyncDue(GatewayManager::get('last_sync'), GatewayManager::get('balance_sync_tried'), $now)) {
+        // A client on a web page waits for one call only: the send updates the balance too.
+        $clientWaits = self::clientWaits($event, PHP_SAPI, (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+
+        $syncDue = self::balanceSyncDue(GatewayManager::get('last_sync'), GatewayManager::get('balance_sync_tried'), $now);
+        if (!($clientWaits && $lastBalance > 0) && $syncDue) {
             GatewayManager::set('balance_sync_tried', (string) $now);
             // Cache is stale: fetch fresh balance from API
             $username = GatewayManager::get('api_username');
             $password = GatewayManager::get('api_password');
             // app token for the User-Agent
             $tempClient = new KwtSMS($username, $password, 'KWT-SMS', false, '', GatewayManager::appName());
+            if ($clientWaits) {
+                $tempClient->setTimeout(self::CLIENT_TIMEOUT);
+            }
             $freshBalance = $tempClient->balance();
             if ($freshBalance !== null) {
                 $lastBalance = $freshBalance;
@@ -139,15 +155,31 @@ class SmsHelper
         $errorCode = null;
 
         try {
-            $response = $client->send($phoneStr, $message);
+            if ($clientWaits && time() - self::$silentSince < self::SILENT_SECONDS) {
+                $response = [
+                    'result' => 'ERROR',
+                    'code' => 'NOT_TRIED',
+                    'description' => 'Not sent: kwtSMS did not answer the call before.',
+                ];
+            } else {
+                if ($clientWaits) {
+                    $client->setTimeout(self::CLIENT_TIMEOUT);
+                }
+                $response = $client->send($phoneStr, $message);
+                self::$silentSince = in_array($response['code'] ?? '', ['UNKNOWN_OUTCOME', 'ERR999'], true) ? time() : 0;
+            }
             $apiReply = $response;
 
             if (isset($response['result']) && $response['result'] === 'OK') {
                 $result = 'OK';
+                GatewayManager::noteLoginAnswer('');
                 $msgid = $response['msg-id'] ?? null;
                 $balanceAfter = isset($response['balance-after']) ? (float) $response['balance-after'] : null;
             } else {
                 $errorCode = $response['code'] ?? 'UNKNOWN';
+                if ($errorCode === 'ERR003') {
+                    GatewayManager::noteLoginAnswer('ERR003');
+                }
             }
         } catch (\Exception $e) {
             $apiReply = ['exception' => $e->getMessage()];
@@ -196,17 +228,34 @@ class SmsHelper
         ];
     }
 
+    /** Country code as plain digits, without "+" or leading zeros. */
+    public static function countryCodeDigits(string $code): string
+    {
+        return ltrim((string) preg_replace('/\D/', '', strtr($code, PhoneUtils::DIGITS_MAP)), '0');
+    }
+
+    /**
+     * True when a person waits for the page. The cron, also when it is started by web address, and the
+     * test SMS keep the normal time limit.
+     */
+    public static function clientWaits(string $event, string $sapi, string $script = ''): bool
+    {
+        return $sapi !== 'cli' && $event !== 'gateway_test' && basename($script) !== 'cron.php';
+    }
+
     /**
      * Normalize a phone number for sending:
      * 1. Use PhoneUtils::normalize_phone() -- converts Arabic/Hindi digits, strips non-digits, strips leading zeros
-     * 2. Prepend default country code if the result looks like a local number (< 10 digits)
+     * 2. Prepend default country code if the result looks like a local number (< 10 digits), but never to
+     *    a number written with + or 00: that one already has its country code
      */
     public static function normalizePhone(string $phone, string $defaultCountryCode = ''): string
     {
+        $international = preg_match('/^(\+|00)/', ltrim(strtr($phone, PhoneUtils::DIGITS_MAP), " \t(")) === 1;
         $phone = PhoneUtils::normalize_phone($phone);
 
         // Prepend country code to local numbers (< 10 digits after normalization)
-        if ($defaultCountryCode !== '' && strlen($phone) < 10) {
+        if (!$international && $phone !== '' && $defaultCountryCode !== '' && strlen($phone) < 10) {
             $phone = $defaultCountryCode . $phone;
         }
 

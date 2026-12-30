@@ -42,6 +42,9 @@ class PhoneNormalizationTest extends TestCase
             'US number stays intact' => ['12025551234', '965', '12025551234'],
             'Short number gets country code' => ['5551234', '1', '15551234'],
             'Empty country code no prepend' => ['12345678', '', '12345678'],
+            'Short number with plus keeps its own code' => ['+29012345', '965', '29012345'],
+            'Short number with 00 keeps its own code' => ['00 290 12345', '965', '29012345'],
+            'No digits stays empty' => ['n/a', '965', ''],
             'Arabic digits' => ["\xD9\xA1\xD9\xA2\xD9\xA3\xD9\xA4\xD9\xA5\xD9\xA6\xD9\xA7\xD9\xA8", '999', '99912345678'],
         ];
     }
@@ -56,5 +59,13 @@ class PhoneNormalizationTest extends TestCase
     {
         $result = SmsHelper::normalizePhone('00099912345678', '999');
         $this->assertStringStartsWith('999', $result);
+    }
+
+    public function testCountryCodeIsPlainDigits(): void
+    {
+        foreach (['999', '+999', '00999', ' 999 ', "+\u{0669}\u{0669}\u{0669}"] as $code) {
+            $this->assertSame('999', SmsHelper::countryCodeDigits($code));
+        }
+        $this->assertSame('', SmsHelper::countryCodeDigits(''));
     }
 }

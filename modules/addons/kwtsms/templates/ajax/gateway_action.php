@@ -6,7 +6,7 @@
  * Handles gateway management actions from the admin Settings tab.
  * All actions require a valid WHMCS session token (POST 'token').
  *
- * Actions: login, logout, reload, save_settings, save_senderid
+ * Actions: login, logout, reload, save_settings, save_senderid, save_templates, reset_templates, save_access
  */
 
 declare(strict_types=1);
@@ -19,16 +19,20 @@ if (!defined('WHMCS')) {
 use KwtSMS\WHMCS\Access;
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
+use KwtSMS\WHMCS\Lang;
 use KwtSMS\WHMCS\Logger;
+use KwtSMS\WHMCS\TemplateEditor;
 
 header('Content-Type: application/json');
+
+/** @var array<string, string> $lang screen strings, set by kwtsms_output() */
 
 // CSRF validation
 $token = (string) ($_POST['token'] ?? '');
 // token from kwtsms_csrf_token(); WHMCS 9.1 no longer stores $_SESSION['token']
 $expected = kwtsms_csrf_token();
 if ($expected === '' || !hash_equals($expected, $token)) {
-    echo json_encode(['success' => false, 'error' => 'Invalid token.']);
+    echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Invalid token.']));
     exit;
 }
 
@@ -37,20 +41,21 @@ $action = preg_replace('/[^a-z_]/', '', (string) ($_POST['action'] ?? ''));
 // Role check: reload only refreshes balance and sender IDs, so the send roles may run it too; everything else changes settings.
 $roleOk = $action === 'reload' ? (Access::can(Access::SEND) || Access::can(Access::CHANGE)) : Access::can(Access::CHANGE);
 if (!$roleOk) {
-    echo json_encode(Access::refused());
+    echo json_encode(Lang::reply($lang, Access::refused()));
     exit;
 }
 
 switch ($action) {
     case 'login':
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $password = trim((string) ($_POST['password'] ?? ''));
+        // WHMCS HTML-encodes $_POST; the gateway needs the text as typed
+        $username = trim(htmlspecialchars_decode((string) ($_POST['username'] ?? ''), ENT_QUOTES));
+        $password = trim(htmlspecialchars_decode((string) ($_POST['password'] ?? ''), ENT_QUOTES));
         if ($username === '' || $password === '') {
-            echo json_encode(['success' => false, 'error' => 'Username and password are required.']);
+            echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Username and password are required.']));
             break;
         }
         $result = GatewayManager::login($username, $password);
-        echo json_encode($result);
+        echo json_encode(Lang::reply($lang, $result));
         break;
 
     case 'logout':
@@ -60,7 +65,7 @@ switch ($action) {
 
     case 'reload':
         $result = GatewayManager::reload();
-        echo json_encode($result);
+        echo json_encode(Lang::reply($lang, $result));
         break;
 
     case 'save_settings':
@@ -73,19 +78,23 @@ switch ($action) {
         $allowed = array_values(array_unique(array_merge($allowed, Events::adminGateKeys())));
         foreach ($allowed as $key) {
             if (array_key_exists($key, $_POST)) {
-                GatewayManager::set($key, trim((string) $_POST[$key]));
+                $value = trim(htmlspecialchars_decode((string) $_POST[$key], ENT_QUOTES));
+                if ($key === 'default_country_code') {
+                    $value = \KwtSMS\WHMCS\SmsHelper::countryCodeDigits($value);
+                }
+                GatewayManager::set($key, $value);
             }
         }
         echo json_encode(['success' => true]);
         break;
 
     case 'save_senderid':
-        $senderid = trim((string) ($_POST['senderid'] ?? ''));
+        $senderid = trim(htmlspecialchars_decode((string) ($_POST['senderid'] ?? ''), ENT_QUOTES));
         // Validate against cached sender IDs
         $cached = GatewayManager::get('senderids_cache');
         $valid  = array_filter(array_map('trim', explode(',', $cached)));
         if (!empty($valid) && !in_array($senderid, $valid, true)) {
-            echo json_encode(['success' => false, 'error' => 'Invalid sender ID.']);
+            echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Invalid sender ID.']));
             break;
         }
         GatewayManager::set('selected_senderid', $senderid);
@@ -93,21 +102,15 @@ switch ($action) {
         break;
 
     case 'save_templates':
-        // Save event toggles + template content for Phase 1 events
-        // all events in the catalog, not only the three Phase 1 ones.
-        $events = Events::templateKeys();
-        foreach ($events as $evt) {
-            $toggleKey  = 'evt_' . $evt;
-            $contentKey = 'tpl_' . $evt;
-            // Toggle: explicit '1' or '0' from JS
-            if (array_key_exists($toggleKey, $_POST)) {
-                GatewayManager::set($toggleKey, $_POST[$toggleKey] === '1' ? '1' : '0');
-            }
-            if (array_key_exists($contentKey, $_POST)) {
-                GatewayManager::set($contentKey, (string) $_POST[$contentKey]);
-            }
-        }
+        TemplateEditor::save($_POST);
         echo json_encode(['success' => true]);
+        break;
+
+    case 'reset_templates':
+        // Default texts back (English and Arabic); the event switches are not touched.
+        $templates = TemplateEditor::reset();
+        logActivity('kwtSMS: SMS templates reset to the default texts');
+        echo json_encode(['success' => true, 'templates' => $templates]);
         break;
 
     case 'save_access':
@@ -119,6 +122,6 @@ switch ($action) {
         break;
 
     default:
-        echo json_encode(['success' => false, 'error' => 'Unknown action.']);
+        echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Unknown action.']));
 }
 exit;

@@ -75,8 +75,9 @@ addon see read-only pages.
 
 ## Arabic
 
-The addon screens and the SMS templates come in English and Arabic. Arabic SMS are sent as Unicode: one SMS page holds
-70 Arabic characters, against 160 English ones.
+The addon screens and the SMS templates come in English and Arabic. The screens follow the language of the
+logged-in admin, and both texts of a client SMS are edited on the Templates tab. Arabic SMS are sent as
+Unicode: one SMS page holds 70 Arabic characters, against 160 English ones.
 
 ## FAQ
 

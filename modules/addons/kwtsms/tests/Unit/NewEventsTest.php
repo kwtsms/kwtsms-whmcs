@@ -205,7 +205,7 @@ class NewEventsTest extends TestCase
         \WHMCS\Database\Capsule::$rows['tbladdonmodules']['tpl_client_registration'] = 'Hi {firstname} from {companyname}';
         \WHMCS\Database\Capsule::$rows['tblconfiguration']['CompanyName'] = 'ACME';
         $out = TemplateParser::parse('client_registration', ['{firstname}' => '{companyname}']);
-        $this->assertSame('Hi {companyname} from ACME', $out);
+        $this->assertSame('Hi companyname from ACME', $out); // names lose their braces
     }
 
     public function testNoBannedCharactersInDefaults(): void

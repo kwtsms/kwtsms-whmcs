@@ -42,8 +42,8 @@ class GatewayManager
     // 1.2.2: Settings > Access role lists (1.2.1 was the pay link box look).
     // 1.2.3: Help tab FAQ link goes to the public FAQ page.
     // 1.2.4: first public 1.2 release (1.2.3 code, lines wrapped for the style check).
-    // 1.2.5: Bug fixes.
-    public const VERSION = '1.2.5';
+    // 1.3.0: Arabic admin screens.
+    public const VERSION = '1.3.0';
 
     /**
      * Product token passed as the kwtsms-php app_name (User-Agent): "kwtsms-whmcs/<VERSION>".
@@ -53,6 +53,23 @@ class GatewayManager
     public static function appName(): string
     {
         return 'kwtsms-whmcs/' . self::VERSION;
+    }
+
+    /**
+     * Text for a failed login. A connection problem must not read as a wrong password.
+     *
+     * @param string $reason Error text from the client library's verify().
+     */
+    public static function loginError(string $reason): string
+    {
+        // The library's text for a wrong login names environment variables, which WHMCS does not use.
+        if ($reason === '' || strpos($reason, 'KWTSMS_USERNAME') !== false) {
+            return 'Login failed. Check your credentials.';
+        }
+        if (preg_match('/^(Network error|Empty response|Invalid JSON|Failed to initialize)/', $reason)) {
+            return 'Could not connect to kwtSMS. Your login was not checked. Try again in a minute. (' . $reason . ')';
+        }
+        return 'Login failed. ' . $reason;
     }
 
     /**
@@ -67,10 +84,11 @@ class GatewayManager
             // app token for the User-Agent
             $client = new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
 
-            $balance = $client->balance();
+            // verify() also says why it failed; balance() gives only null
+            [$ok, $balance, $reason] = $client->verify();
 
-            if ($balance === null) {
-                return ['success' => false, 'error' => 'Login failed. Check your credentials.'];
+            if (!$ok) {
+                return ['success' => false, 'error' => self::loginError((string) $reason)];
             }
 
             // Save credentials and balance
@@ -78,6 +96,7 @@ class GatewayManager
             self::set('api_password', $password);
             self::set('last_balance', (string) $balance);
             self::set('last_sync', date('Y-m-d H:i:s'));
+            self::noteLoginAnswer('');
 
             // Fetch and cache sender IDs
             $senderidResult = $client->senderids();
@@ -113,7 +132,7 @@ class GatewayManager
             ];
         } catch (\Exception $e) {
             Logger::logDebug('error', __METHOD__, 'Login exception: ' . $e->getMessage());
-            return ['success' => false, 'error' => 'Login failed. Check your credentials.'];
+            return ['success' => false, 'error' => 'Login failed because of an error on this server. See the debug log.'];
         }
     }
 
@@ -124,7 +143,7 @@ class GatewayManager
     {
         $keys = [
             'api_username', 'api_password', 'last_balance', 'last_sync',
-            'senderids_cache', 'coverage_cache', 'selected_senderid',
+            'senderids_cache', 'coverage_cache', 'selected_senderid', 'login_refused',
         ];
         foreach ($keys as $key) {
             self::set($key, '');
@@ -137,7 +156,7 @@ class GatewayManager
      *
      * @return array{success: bool, balance?: float, senderids?: string, coverage?: string, error?: string}
      */
-    public static function reload(): array
+    public static function reload(?KwtSMS $client = null): array
     {
         $username = self::get('api_username');
         $password = self::get('api_password');
@@ -148,14 +167,20 @@ class GatewayManager
 
         try {
             // app token for the User-Agent
-            $client = new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
+            $client ??= new KwtSMS($username, $password, 'KWT-SMS', false, '', self::appName());
 
             $balance = $client->balance();
-            if ($balance !== null) {
-                self::set('last_balance', (string) $balance);
-            }
-
             $senderidResult = $client->senderids();
+            if ($balance === null) {
+                // balance() gives only null; the Sender ID answer has the reason.
+                // last_sync stays: it is the time of the last good sync.
+                $code = (string) ($senderidResult['code'] ?? '');
+                self::noteLoginAnswer($code);
+                return ['success' => false, 'error' => preg_match('/^ERR\d{3}$/', $code) ? $code : 'Reload failed.'];
+            }
+            self::set('last_balance', (string) $balance);
+            self::noteLoginAnswer('');
+
             if (isset($senderidResult['result']) && $senderidResult['result'] === 'OK' && isset($senderidResult['senderids'])) {
                 self::set('senderids_cache', implode(',', (array) $senderidResult['senderids']));
             }
@@ -169,7 +194,7 @@ class GatewayManager
 
             return [
                 'success'   => true,
-                'balance'   => $balance ?? 0.0,
+                'balance'   => $balance,
                 'senderids' => self::get('senderids_cache'),
                 'coverage'  => self::get('coverage_cache'),
             ];
@@ -200,6 +225,21 @@ class GatewayManager
             ['module' => self::MODULE, 'setting' => $key],
             ['value' => $value]
         );
+    }
+
+    /**
+     * Remember if kwtSMS refuses the saved login, so the admin pages can say it.
+     *
+     * @param string $code '' after a good answer, else the kwtSMS error code. Other codes change nothing.
+     */
+    public static function noteLoginAnswer(string $code): void
+    {
+        if ($code === '' || $code === 'ERR003') {
+            $value = $code === '' ? '' : '1';
+            if (self::get('login_refused') !== $value) {
+                self::set('login_refused', $value);
+            }
+        }
     }
 
     /**

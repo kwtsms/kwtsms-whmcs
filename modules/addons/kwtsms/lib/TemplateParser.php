@@ -73,9 +73,20 @@ class TemplateParser
             '{date}'        => date('Y-m-d'),
         ], $vars);
 
+        // Typed by the client: send without links. Decoded first, so the cut counts real characters.
+        foreach (['{firstname}', '{fullname}', '{ticketsubject}'] as $key) {
+            if (isset($placeholders[$key])) {
+                $value = htmlspecialchars_decode((string) $placeholders[$key], ENT_QUOTES);
+                $placeholders[$key] = $key === '{ticketsubject}'
+                    ? NameCleaner::title($value)
+                    : NameCleaner::person($value);
+            }
+        }
+
         // strtr replaces in one pass, so a value such as a client named "{companyname}" is never
         // expanded again (str_replace ran key by key).
-        return strtr($template, array_map('strval', $placeholders));
+        // WHMCS stores names and form texts HTML-encoded (O&#039;Neil); an SMS is plain text.
+        return htmlspecialchars_decode(strtr($template, array_map('strval', $placeholders)), ENT_QUOTES);
     }
 
     /**

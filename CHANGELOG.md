@@ -1,9 +1,20 @@
 # Changelog
 
-## [Unreleased]
+## [1.3.0] - 2026-12-30
+
+### Added
+- Arabic admin screens.
+- The Arabic text of each client SMS can be edited.
 
 ### Changed
 - Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
+- Gateway login: a connection problem now says so, instead of "Check your credentials".
+- A notice shows on the admin pages when kwtSMS refuses the saved login.
+- Names in SMS are sent without links and are cut to 30 characters.
+- Sign-up and order pages wait at most 5 seconds for kwtSMS.
+
+### Fixed
+- Bug fixes.
 
 ## [1.2.5] - 2026-12-20
 

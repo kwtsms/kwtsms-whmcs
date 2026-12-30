@@ -28,7 +28,9 @@ use WHMCS\Database\Capsule;
 use KwtSMS\WHMCS\Access;
 use KwtSMS\WHMCS\Events;
 use KwtSMS\WHMCS\GatewayManager;
+use KwtSMS\WHMCS\Lang;
 use KwtSMS\WHMCS\Logger;
+use KwtSMS\WHMCS\PayLinkAction;
 use KwtSMS\WHMCS\TemplateParser;
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -209,6 +211,9 @@ function kwtsms_output(array $vars): void
 {
     $moduleLink = $vars['modulelink'];
 
+    // Screen strings in the logged-in admin's language (screens and AJAX answers)
+    $lang = Lang::forAdmin((array) ($vars['_lang'] ?? []), PayLinkAction::adminLanguage(Access::currentAdminId()));
+
     // Handle AJAX requests
     $ajaxAction = isset($_GET['ajax']) ? preg_replace('/[^a-z_]/', '', (string) $_GET['ajax']) : '';
     if ($ajaxAction !== '') {
@@ -217,7 +222,7 @@ function kwtsms_output(array $vars): void
             include $ajaxFile;
         } else {
             header('Content-Type: application/json');
-            echo json_encode(['success' => false, 'error' => 'Unknown endpoint.']);
+            echo json_encode(Lang::reply($lang, ['success' => false, 'error' => 'Unknown endpoint.']));
         }
         return;
     }
@@ -229,14 +234,6 @@ function kwtsms_output(array $vars): void
         $tab = 'dashboard';
     }
 
-    // Load language file
-    $lang = [];
-    $langFile = __DIR__ . '/lang/english.php';
-    if (file_exists($langFile)) {
-        require $langFile;
-        $lang = $_ADDONLANG ?? [];
-    }
-
     // Collect all template variables (no credentials exposed to HTML)
     $tplVars = [
         'modulelink'           => $moduleLink,
@@ -244,6 +241,7 @@ function kwtsms_output(array $vars): void
         'allowedTabs'          => $allowedTabs,
         'isConfigured'         => GatewayManager::isConfigured(),
         'lang'                 => $lang,
+        'h'                    => Lang::html($lang),
         'gateway_enabled'      => GatewayManager::get('gateway_enabled'),
         'test_mode'            => GatewayManager::get('test_mode'),
         'last_balance'         => GatewayManager::get('last_balance'),
@@ -251,6 +249,7 @@ function kwtsms_output(array $vars): void
         'selected_senderid'    => GatewayManager::get('selected_senderid'),
         'senderids_cache'      => GatewayManager::get('senderids_cache'),
         'api_username'         => GatewayManager::get('api_username'), // display only, not password
+        'loginRefused'         => GatewayManager::isConfigured() && GatewayManager::get('login_refused') === '1',
         'default_country_code' => GatewayManager::get('default_country_code'),
         'debug_log_enabled'    => GatewayManager::get('debug_log_enabled'),
         'admin_phones'         => GatewayManager::get('admin_phones'),

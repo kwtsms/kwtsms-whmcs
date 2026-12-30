@@ -1,21 +1,21 @@
 <?php declare(strict_types=1); ?>
 <?php include __DIR__ . '/_style.php'; ?>
 <?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
-<div class="kwt-wrap">
+<div class="kwt-wrap" dir="<?= $h('dir') ?>" lang="<?= $h('lang_code') ?>">
 <?php include __DIR__ . '/_nav.php'; ?>
 
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">Admin Notifications</div>
+    <div class="kwt-card-title"><?= $h('int_title') ?></div>
     <p style="font-size:13px;color:var(--kwt-text-2);margin:0 0 20px">
-        Configure which WHMCS events trigger SMS alerts to your admin phone numbers.
-        Admin phone numbers are set in the <a href="<?= htmlspecialchars($modulelink) ?>&tab=settings" style="color:var(--kwt-primary)">Settings tab</a>.
+        <?= $h('int_intro') ?>
+        <?= $h('int_phones_in', '<a href="' . htmlspecialchars($modulelink) . '&tab=settings" style="color:var(--kwt-primary)">' . $h('int_settings_tab') . '</a>') ?>
     </p>
 
     <!-- Phase 1: New Order -->
     <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>New Order Placed</h4>
-            <p>Alert when a new order is submitted via the WHMCS shopping cart (AfterShoppingCartCheckout).</p>
+            <h4><?= $h('int_new_order') ?></h4>
+            <p><?= $h('int_new_order_text') ?></p>
         </div>
         <label class="kwt-switch">
             <input type="checkbox" id="kwt-admin-evt-order" <?= ($admin_evt_new_order ?? '') === '1' ? 'checked' : '' ?>>
@@ -26,8 +26,8 @@
     <?php /* live admin toggles for ticket open, invoice paid, cancellation (1.1.0); gates are admin_evt_<event> */ ?>
     <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>New Support Ticket</h4>
-            <p>Alert when a client opens a new support ticket: number, department and client name (TicketOpen). The message text is never sent.</p>
+            <h4><?= $h('int_ticket') ?></h4>
+            <p><?= $h('int_ticket_text') ?></p>
         </div>
         <label class="kwt-switch">
             <input type="checkbox" class="kwt-admin-gate" data-key="admin_evt_admin_ticket_open" <?= ($admin_evt_gates['admin_evt_admin_ticket_open'] ?? '') === '1' ? 'checked' : '' ?>>
@@ -39,16 +39,16 @@
 
     <div class="kwt-integration-item kwt-coming-soon">
         <div class="kwt-integration-info">
-            <h4>Ticket Reply from Client <span class="kwt-badge kwt-badge-phase2">Phase 2</span></h4>
-            <p>Alert when a client replies to a support ticket.</p>
+            <h4><?= $h('int_reply') ?> <span class="kwt-badge kwt-badge-phase2"><?= $h('phase2') ?></span></h4>
+            <p><?= $h('int_reply_text') ?></p>
         </div>
         <label class="kwt-switch"><input type="checkbox" disabled><span class="kwt-slider"></span></label>
     </div>
 
     <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>Invoice Paid</h4>
-            <p>Alert when any client pays an invoice (InvoicePaid).</p>
+            <h4><?= $h('int_paid') ?></h4>
+            <p><?= $h('int_paid_text') ?></p>
         </div>
         <label class="kwt-switch">
             <input type="checkbox" class="kwt-admin-gate" data-key="admin_evt_admin_invoice_paid" <?= ($admin_evt_gates['admin_evt_admin_invoice_paid'] ?? '') === '1' ? 'checked' : '' ?>>
@@ -58,8 +58,8 @@
 
     <div class="kwt-integration-item">
         <div class="kwt-integration-info">
-            <h4>Cancellation Request</h4>
-            <p>Alert when a client submits a cancellation request: client, product and type (CancellationRequest).</p>
+            <h4><?= $h('int_cancel') ?></h4>
+            <p><?= $h('int_cancel_text') ?></p>
         </div>
         <label class="kwt-switch">
             <input type="checkbox" class="kwt-admin-gate" data-key="admin_evt_admin_cancellation" <?= ($admin_evt_gates['admin_evt_admin_cancellation'] ?? '') === '1' ? 'checked' : '' ?>>
@@ -69,25 +69,23 @@
 
     <div class="kwt-integration-item kwt-coming-soon">
         <div class="kwt-integration-info">
-            <h4>Admin Login <span class="kwt-badge kwt-badge-phase2">Phase 2</span></h4>
-            <p>Alert when an admin account logs in to WHMCS.</p>
+            <h4><?= $h('int_login') ?> <span class="kwt-badge kwt-badge-phase2"><?= $h('phase2') ?></span></h4>
+            <p><?= $h('int_login_text') ?></p>
         </div>
         <label class="kwt-switch"><input type="checkbox" disabled><span class="kwt-slider"></span></label>
     </div>
 
     <div style="margin-top:20px">
-        <button class="btn-kwt" onclick="kwtSaveIntegrations()">Save</button>
+        <button class="btn-kwt" onclick="kwtSaveIntegrations()"><?= $h('save') ?></button>
         <div id="kwt-int-msg" class="kwt-msg"></div>
     </div>
 </div>
 
 <?php /* Phase 2 preview card replaced; client events are live in 1.1.0 and switched in the Templates tab */ ?>
 <div class="kwt-card" data-kwt-need="change">
-    <div class="kwt-card-title">Client Notifications</div>
+    <div class="kwt-card-title"><?= $h('int_client_title') ?></div>
     <p style="font-size:13px;color:var(--kwt-text-muted);margin:0">
-        Client SMS events (invoice created, payment reminder, order confirmation, service, ticket reply, domain)
-        are switched on or off per event in the
-        <a href="<?= htmlspecialchars($modulelink) ?>&tab=templates" style="color:var(--kwt-primary)">Templates tab</a>.
+        <?= $h('int_client_text', '<a href="' . htmlspecialchars($modulelink) . '&tab=templates" style="color:var(--kwt-primary)">' . $h('int_templates_tab') . '</a>') ?>
     </p>
 </div>
 
@@ -98,6 +96,7 @@
 const kwtML    = <?= json_encode($modulelink) ?>;
 const kwtToken = <?= json_encode($whmcs_token) ?>;
 const kwtAjax  = kwtML + '&ajax=gateway_action';
+const L        = <?= \KwtSMS\WHMCS\Lang::js($lang, ['settings_saved', 'save_failed', 'request_failed']) ?>;
 
 function showMsg(msg, type) {
     const el = document.getElementById('kwt-int-msg');
@@ -118,9 +117,9 @@ window.kwtSaveIntegrations = async function() {
     try {
         const r = await fetch(kwtAjax, {method: 'POST', body: fd});
         const d = await r.json();
-        showMsg(d.success ? 'Settings saved.' : (d.error || 'Save failed.'), d.success ? 'success' : 'danger');
+        showMsg(d.success ? L.settings_saved : (d.error || L.save_failed), d.success ? 'success' : 'danger');
     } catch(e) {
-        showMsg('Request failed.', 'danger');
+        showMsg(L.request_failed, 'danger');
     }
 };
 })();

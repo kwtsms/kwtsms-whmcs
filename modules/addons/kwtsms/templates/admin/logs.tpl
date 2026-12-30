@@ -40,35 +40,35 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
 ?>
 <?php include __DIR__ . '/_style.php'; ?>
 <?php /* inline colours are var(--kwt-*) tokens from _style.php, light look unchanged */ ?>
-<div class="kwt-wrap">
+<div class="kwt-wrap" dir="<?= $h('dir') ?>" lang="<?= $h('lang_code') ?>">
 <?php include __DIR__ . '/_nav.php'; ?>
 
 <div class="kwt-card">
     <!-- Sub-tab nav -->
     <div class="kwt-subtabs">
         <a href="<?= htmlspecialchars($modulelink) ?>&tab=logs&logtab=sms"
-           class="<?= $logtab === 'sms' ? 'active' : '' ?>">SMS Log</a>
+           class="<?= $logtab === 'sms' ? 'active' : '' ?>"><?= $h('logtab_sms') ?></a>
         <a href="<?= htmlspecialchars($modulelink) ?>&tab=logs&logtab=security"
-           class="<?= $logtab === 'security' ? 'active' : '' ?>">Security Log</a>
+           class="<?= $logtab === 'security' ? 'active' : '' ?>"><?= $h('logtab_security') ?></a>
         <a href="<?= htmlspecialchars($modulelink) ?>&tab=logs&logtab=debug"
-           class="<?= $logtab === 'debug' ? 'active' : '' ?>">Debug Log</a>
+           class="<?= $logtab === 'debug' ? 'active' : '' ?>"><?= $h('logtab_debug') ?></a>
     </div>
 
     <!-- Header row -->
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
         <div style="font-size:13px;color:var(--kwt-text-muted)">
-            <?= number_format($total) ?> record<?= $total !== 1 ? 's' : '' ?>
+            <?= $h($total === 1 ? 'records_one' : 'records_many', number_format($total)) ?>
             <?php if ($total > $perPage): ?>
-            &nbsp;|&nbsp; Page <?= $page ?> of <?= $totalPages ?>
+            &nbsp;|&nbsp; <?= $h('page_of', (string) $page, (string) $totalPages) ?>
             <?php endif; ?>
         </div>
         <button class="btn-kwt-danger" data-kwt-need="change" onclick="kwtClearLog('<?= $currentTable ?>')">
-            Clear All
+            <?= $h('clear_all') ?>
         </button>
     </div>
 
     <?php if (empty($rows)): ?>
-    <p style="color:var(--kwt-text-muted);font-size:13px;margin:20px 0">No records found.</p>
+    <p style="color:var(--kwt-text-muted);font-size:13px;margin:20px 0"><?= $h('no_records') ?></p>
 
     <?php elseif ($logtab === 'sms'): ?>
     <div style="overflow-x:auto">
@@ -76,35 +76,35 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
         <thead>
             <tr>
                 <th>#</th>
-                <th>Time</th>
-                <th>Event</th>
-                <th>Phone</th>
-                <th>Type</th>
-                <th>Result</th>
-                <th>Error</th>
-                <th>Msg ID</th>
-                <th>Balance After</th>
+                <th><?= $h('log_col_time') ?></th>
+                <th><?= $h('log_col_event') ?></th>
+                <th><?= $h('log_col_phone') ?></th>
+                <th><?= $h('log_col_type') ?></th>
+                <th><?= $h('log_col_result') ?></th>
+                <th><?= $h('log_col_error') ?></th>
+                <th><?= $h('log_col_msgid') ?></th>
+                <th><?= $h('log_col_balance') ?></th>
             </tr>
         </thead>
         <tbody>
         <?php foreach ($rows as $row): ?>
             <tr>
                 <td style="color:var(--kwt-text-faint);font-size:11px"><?= $row->id ?></td>
-                <td style="white-space:nowrap;font-size:12px;color:var(--kwt-text-muted)"><?= htmlspecialchars(date('M j, H:i', strtotime($row->created_at))) ?></td>
-                <td><code style="font-size:11px;color:var(--kwt-text-2);white-space:nowrap"><?= htmlspecialchars($row->event) ?></code></td>
-                <td style="font-family:monospace;font-size:12px;white-space:nowrap"><?= htmlspecialchars($row->phone) ?></td>
+                <td style="white-space:nowrap;font-size:12px;color:var(--kwt-text-muted)"><span class="kwt-ltr"><?= htmlspecialchars(date($lang['date_time_comma'], strtotime($row->created_at))) ?></span></td>
+                <td><code style="font-size:11px;color:var(--kwt-text-2);white-space:nowrap" dir="ltr"><?= htmlspecialchars($row->event) ?></code></td>
+                <td style="font-family:monospace;font-size:12px;white-space:nowrap"><span class="kwt-ltr"><?= htmlspecialchars($row->phone) ?></span></td>
                 <td>
-                    <span style="font-size:11px;color:var(--kwt-text-muted)"><?= htmlspecialchars($row->recipient_type) ?></span>
+                    <span style="font-size:11px;color:var(--kwt-text-muted)"><?= $h('row_' . $row->recipient_type) ?></span>
                 </td>
                 <td>
                     <?php if ($row->result === 'OK'): ?>
-                        <span class="kwt-result-ok">OK</span>
+                        <span class="kwt-result-ok"><?= $h('result_ok') ?></span>
                     <?php else: ?>
-                        <span class="kwt-result-err">FAIL</span>
+                        <span class="kwt-result-err"><?= $h('result_fail') ?></span>
                     <?php endif; ?>
                 </td>
-                <td style="font-size:11px;color:var(--kwt-text-faint)"><?= htmlspecialchars($row->error_code ?? '-') ?></td>
-                <td style="font-family:monospace;font-size:10px;color:var(--kwt-text-faint);max-width:140px;overflow:hidden;text-overflow:ellipsis" title="<?= htmlspecialchars($row->msgid ?? '') ?>"><?= $row->msgid ? htmlspecialchars(substr($row->msgid, 0, 16)) . '...' : '-' ?></td>
+                <td style="font-size:11px;color:var(--kwt-text-faint)" dir="ltr"><?= htmlspecialchars($row->error_code ?? '-') ?></td>
+                <td dir="ltr" style="font-family:monospace;font-size:10px;color:var(--kwt-text-faint);max-width:140px;overflow:hidden;text-overflow:ellipsis" title="<?= htmlspecialchars($row->msgid ?? '') ?>"><?= $row->msgid ? htmlspecialchars(substr($row->msgid, 0, 16)) . '...' : '-' ?></td>
                 <td style="font-size:12px;color:var(--kwt-text-muted)"><?= $row->balance_after !== null ? number_format((float)$row->balance_after, 2) : '-' ?></td>
             </tr>
         <?php endforeach; ?>
@@ -118,26 +118,26 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
         <thead>
             <tr>
                 <th>#</th>
-                <th>Time</th>
-                <th>Action</th>
-                <th>Event</th>
-                <th>Phone</th>
-                <th>IP</th>
-                <th>Client</th>
-                <th>Detail</th>
+                <th><?= $h('log_col_time') ?></th>
+                <th><?= $h('log_col_action') ?></th>
+                <th><?= $h('log_col_event') ?></th>
+                <th><?= $h('log_col_phone') ?></th>
+                <th><?= $h('log_col_ip') ?></th>
+                <th><?= $h('log_col_client') ?></th>
+                <th><?= $h('log_col_detail') ?></th>
             </tr>
         </thead>
         <tbody>
         <?php foreach ($rows as $row): ?>
             <tr>
                 <td style="color:var(--kwt-text-faint);font-size:11px"><?= $row->id ?></td>
-                <td style="white-space:nowrap;font-size:12px;color:var(--kwt-text-muted)"><?= htmlspecialchars(date('M j, H:i', strtotime($row->created_at))) ?></td>
-                <td><code style="font-size:11px;color:var(--kwt-danger);white-space:nowrap"><?= htmlspecialchars($row->action) ?></code></td>
-                <td style="font-size:11px;color:var(--kwt-text-2)"><?= htmlspecialchars($row->event) ?></td>
-                <td style="font-family:monospace;font-size:12px"><?= htmlspecialchars($row->phone) ?></td>
-                <td style="font-family:monospace;font-size:11px;color:var(--kwt-text-muted)"><?= htmlspecialchars($row->ip) ?></td>
+                <td style="white-space:nowrap;font-size:12px;color:var(--kwt-text-muted)"><span class="kwt-ltr"><?= htmlspecialchars(date($lang['date_time_comma'], strtotime($row->created_at))) ?></span></td>
+                <td><code style="font-size:11px;color:var(--kwt-danger);white-space:nowrap" dir="ltr"><?= htmlspecialchars($row->action) ?></code></td>
+                <td style="font-size:11px;color:var(--kwt-text-2)" dir="ltr"><?= htmlspecialchars($row->event) ?></td>
+                <td style="font-family:monospace;font-size:12px"><span class="kwt-ltr"><?= htmlspecialchars($row->phone) ?></span></td>
+                <td style="font-family:monospace;font-size:11px;color:var(--kwt-text-muted)"><span class="kwt-ltr"><?= htmlspecialchars($row->ip) ?></span></td>
                 <td style="font-size:12px;color:var(--kwt-text-muted)"><?= $row->clientid ? '#' . $row->clientid : '-' ?></td>
-                <td style="font-size:12px;color:var(--kwt-text-2);max-width:200px" title="<?= htmlspecialchars($row->detail ?? '') ?>"><?= htmlspecialchars(mb_substr($row->detail ?? '', 0, 60)) ?><?= mb_strlen($row->detail ?? '') > 60 ? '...' : '' ?></td>
+                <td dir="auto" style="font-size:12px;color:var(--kwt-text-2);max-width:200px" title="<?= htmlspecialchars($row->detail ?? '') ?>"><?= htmlspecialchars(mb_substr($row->detail ?? '', 0, 60)) ?><?= mb_strlen($row->detail ?? '') > 60 ? '...' : '' ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
@@ -150,11 +150,11 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
         <thead>
             <tr>
                 <th>#</th>
-                <th>Time</th>
-                <th>Level</th>
-                <th>Function</th>
-                <th>Message</th>
-                <th>Context</th>
+                <th><?= $h('log_col_time') ?></th>
+                <th><?= $h('log_col_level') ?></th>
+                <th><?= $h('log_col_function') ?></th>
+                <th><?= $h('log_col_message') ?></th>
+                <th><?= $h('log_col_context') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -165,11 +165,11 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
         ?>
             <tr>
                 <td style="color:var(--kwt-text-faint);font-size:11px"><?= $row->id ?></td>
-                <td style="white-space:nowrap;font-size:12px;color:var(--kwt-text-muted)"><?= htmlspecialchars(date('M j, H:i:s', strtotime($row->created_at))) ?></td>
-                <td><span class="kwt-badge" style="background:<?= $lvlColor ?>;color:var(--kwt-on-fill);font-size:10px"><?= strtoupper(htmlspecialchars($row->level)) ?></span></td>
-                <td style="font-family:monospace;font-size:11px;color:var(--kwt-text-2);max-width:180px;word-break:break-all"><?= htmlspecialchars($row->function) ?></td>
-                <td style="font-size:12px"><?= htmlspecialchars($row->message) ?></td>
-                <td style="font-size:11px;font-family:monospace;color:var(--kwt-text-faint);max-width:200px">
+                <td style="white-space:nowrap;font-size:12px;color:var(--kwt-text-muted)"><span class="kwt-ltr"><?= htmlspecialchars(date($lang['date_time_sec'], strtotime($row->created_at))) ?></span></td>
+                <td><span class="kwt-badge" style="background:<?= $lvlColor ?>;color:var(--kwt-on-fill);font-size:10px"><?= $h('level_' . $row->level) ?></span></td>
+                <td dir="ltr" style="font-family:monospace;font-size:11px;color:var(--kwt-text-2);max-width:180px;word-break:break-all"><?= htmlspecialchars($row->function) ?></td>
+                <td dir="auto" style="font-size:12px"><?= htmlspecialchars($row->message) ?></td>
+                <td dir="ltr" style="font-size:11px;font-family:monospace;color:var(--kwt-text-faint);max-width:200px">
                     <?php if ($row->context): ?>
                     <span title="<?= htmlspecialchars($row->context) ?>"><?= htmlspecialchars(mb_substr($row->context, 0, 60)) ?><?= mb_strlen($row->context) > 60 ? '...' : '' ?></span>
                     <?php else: ?>-<?php endif; ?>
@@ -185,7 +185,7 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
     <?php if ($totalPages > 1): ?>
     <div class="kwt-pagination">
         <?php if ($page > 1): ?>
-        <a href="<?= $pageUrl($page - 1) ?>">&laquo; Prev</a>
+        <a href="<?= $pageUrl($page - 1) ?>">&laquo; <?= $h('prev') ?></a>
         <?php endif; ?>
 
         <?php
@@ -201,7 +201,7 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
         <?php endfor; ?>
 
         <?php if ($page < $totalPages): ?>
-        <a href="<?= $pageUrl($page + 1) ?>">Next &raquo;</a>
+        <a href="<?= $pageUrl($page + 1) ?>"><?= $h('next') ?> &raquo;</a>
         <?php endif; ?>
     </div>
     <?php endif; ?>
@@ -216,9 +216,10 @@ $pageUrl = function(int $p) use ($modulelink, $logtab): string {
 const kwtML    = <?= json_encode($modulelink) ?>;
 const kwtToken = <?= json_encode($whmcs_token) ?>;
 const kwtClear = kwtML + '&ajax=clear_log';
+const L        = <?= \KwtSMS\WHMCS\Lang::js($lang, ['clear_confirm', 'clear_failed', 'request_failed']) ?>;
 
 window.kwtClearLog = async function(table) {
-    if (!confirm('Clear all records from this log? This cannot be undone.')) return;
+    if (!confirm(L.clear_confirm)) return;
     const fd = new FormData();
     fd.append('token', kwtToken);
     fd.append('log', table);
@@ -231,13 +232,13 @@ window.kwtClearLog = async function(table) {
             const el = document.getElementById('kwt-log-msg');
             el.style.display = 'block';
             el.className = 'kwt-msg kwt-alert-danger';
-            el.textContent = d.error || 'Failed to clear log.';
+            el.textContent = d.error || L.clear_failed;
         }
     } catch(e) {
         const el = document.getElementById('kwt-log-msg');
         el.style.display = 'block';
         el.className = 'kwt-msg kwt-alert-danger';
-        el.textContent = 'Request failed.';
+        el.textContent = L.request_failed;
     }
 };
 })();
