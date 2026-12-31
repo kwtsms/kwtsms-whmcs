@@ -126,7 +126,7 @@ function kwtsms_activate(): array
             );
         }
 
-        return ['status' => 'success', 'description' => 'kwtSMS module activated. Go to the addon and configure your gateway settings.'];
+        return ['status' => 'success', 'description' => PayLinkAction::lang(PayLinkAction::adminLanguage(Access::currentAdminId()))['activated']];
     } catch (\Exception $e) {
         return ['status' => 'error', 'description' => 'Activation failed: ' . $e->getMessage()];
     }
@@ -166,7 +166,7 @@ function kwtsms_deactivate(): array
         Capsule::schema()->dropIfExists('mod_kwtsms_debug_log');
         Capsule::table('tbladdonmodules')->where('module', 'kwtsms')->delete();
 
-        return ['status' => 'success', 'description' => 'kwtSMS module deactivated and all data removed.'];
+        return ['status' => 'success', 'description' => PayLinkAction::lang(PayLinkAction::adminLanguage(Access::currentAdminId()))['deactivated']];
     } catch (\Exception $e) {
         return ['status' => 'error', 'description' => 'Deactivation failed: ' . $e->getMessage()];
     }

@@ -269,7 +269,10 @@ $_ADDONLANG = [
     'int_cancel_text'            => 'تنبيه عند تقديم العميل طلب إلغاء: العميل والمنتج والنوع (CancellationRequest).',
     'int_login'                  => 'دخول مدير',
     'int_login_text'             => 'تنبيه عند دخول حساب مدير إلى WHMCS.',
-    'phase2'                     => 'المرحلة 2',
+    'phase2'                     => 'قريباً',
+    // WHMCS shows these 2 in a left-to-right box: Arabic only, a Latin word would break the word order.
+    'activated'                  => 'تم تفعيل الإضافة، افتحوا صفحتها واضبطوا بوابة الإرسال',
+    'deactivated'                => 'تم تعطيل الإضافة وحذف جميع بياناتها',
     'save'                       => 'حفظ',
     'int_client_title'           => 'إشعارات العملاء',
     'int_client_text'            => 'أحداث SMS للعملاء (إنشاء فاتورة، تذكير بالسداد، تأكيد الطلب، الخدمة، الرد على التذكرة، النطاق) تُفعّل أو تُعطّل لكل حدث من %s.',

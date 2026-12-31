@@ -30,6 +30,13 @@ class ModuleConfigTest extends TestCase
         $this->assertTrue(function_exists('kwtsms_activate'), 'kwtsms_activate() must exist');
     }
 
+    public function testActivationTextFollowsTheAdminLanguage(): void
+    {
+        $this->assertStringContainsString('activated', \KwtSMS\WHMCS\PayLinkAction::lang('english')['activated']);
+        $this->assertMatchesRegularExpression('/\p{Arabic}/u', \KwtSMS\WHMCS\PayLinkAction::lang('arabic')['activated']);
+        $this->assertMatchesRegularExpression('/\p{Arabic}/u', \KwtSMS\WHMCS\PayLinkAction::lang('arabic')['deactivated']);
+    }
+
     public function testDeactivateFunctionExists(): void
     {
         $this->assertTrue(function_exists('kwtsms_deactivate'), 'kwtsms_deactivate() must exist');

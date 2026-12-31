@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Arabic admin: the message after activation is in Arabic.
+- Planned switches on the Integrations tab show "Coming soon".
+
 ## [1.3.0] - 2026-12-30
 
 ### Added
